@@ -1,0 +1,13 @@
+{
+  "name": "brasmanager-agents",
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "test:qa": "node agents/qa_browser.mjs",
+    "test:stress": "node agents/stress_integrity.mjs",
+    "test:all": "npm run test:qa && npm run test:stress"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}
