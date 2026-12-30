@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>BrasManager Online — Série A &amp; B 2026</title>
+<style>
+  :root{
+    --bg:#081222;--bg2:#0e1d36;--card:#132544;--card2:#193058;--line:#264270;
+    --txt:#eef4ff;--mut:#9ab0d4;--acc:#22c55e;--acc2:#16a34a;--gold:#f5c84b;
+    --red:#ef4444;--blue:#38bdf8;--amber:#f59e0b;--nav:#060e1a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
+  #app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#0b1930 0%,#07101f 100%);border-left:1px solid #16294a;border-right:1px solid #16294a}
+  header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--nav);border-bottom:1px solid var(--line);flex-shrink:0}
+  .brand{display:flex;align-items:center;gap:8px;min-width:0}
+  .brand-badge{background:var(--acc);color:#04130a;font-weight:900;font-size:12px;padding:4px 7px;border-radius:7px}
+  .brand-title{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-sub{font-size:11px;color:var(--mut)}
+  .hdr-meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+  .pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 9px;font-size:11px;font-weight:700;white-space:nowrap}
+  .pill.gold{color:var(--gold);border-color:#6b5718}
+  .pill.ok{color:#86efac;border-color:#166534}
+  main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 12px 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px}
+  .card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .card-title{font-size:13px;font-weight:800;letter-spacing:.2px}
+  .mut{color:var(--mut);font-size:12px}
+  .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--line);background:var(--card2);color:var(--txt);padding:8px 11px;border-radius:9px;font-weight:700;font-size:12px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+  .btn:active{transform:scale(.98)}
+  .btn.pri{background:var(--acc);border-color:var(--acc2);color:#04130a}
+  .btn.gold{background:var(--gold);border-color:#b48918;color:#1b1200}
+  .btn.danger{background:#3b1118;border-color:#7f1d1d;color:#fecaca}
+  .btn.sm{padding:5px 8px;font-size:11px;border-radius:7px}
+  .btn.block{width:100%}
+  select,input{background:var(--bg2);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12px}
+  .tabs-sub{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto;padding-bottom:2px}
+  .tab-sub{flex:1;min-width:max-content;padding:7px 10px;border-radius:8px;background:var(--bg2);border:1px solid var(--line);color:var(--mut);font-size:12px;font-weight:700;cursor:pointer}
+  .tab-sub.active{background:var(--card2);color:var(--gold);border-color:var(--gold)}
+
+  .p-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;border-radius:9px;background:var(--bg2);border:1px solid #1d355e;margin-bottom:6px;cursor:pointer}
+  .p-row:active{background:var(--card2)}
+  .pos-b{display:inline-flex;align-items:center;justify-content:center;width:34px;height:22px;border-radius:6px;font-size:10px;font-weight:900;color:#06101e;flex-shrink:0}
+  .pos-GOL{background:#f5c84b}.pos-ZAG{background:#60a5fa}.pos-LAT{background:#34d399}.pos-MEI{background:#c084fc}.pos-ATA{background:#f87171}
+  .foot-d{background:#0c2d4a;color:#7dd3fc;border:1px solid #0284c7;border-radius:5px;padding:1px 5px;font-size:10px;font-weight:800}
+  .foot-e{background:#422806;color:#fcd34d;border:1px solid #d97706;border-radius:5px;padding:1px 5px;font-size:10px;font-weight:800}
+  .ovr-box{background:#081222;border:1px solid var(--line);border-radius:7px;padding:4px 7px;font-weight:900;font-size:12px;min-width:36px;text-align:center}
+
+  .pitch-wrap{position:relative;width:100%;aspect-ratio:3/4;max-height:430px;border-radius:14px;overflow:hidden;border:2px solid #2b6e3f;background:repeating-linear-gradient(180deg,#16532a 0 12.5%,#1c6334 12.5% 25%);touch-action:none;user-select:none}
+  .pitch-lines{position:absolute;inset:0;pointer-events:none}
+  .pitch-hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:4}
+  .pitch-chip{background:rgba(4,12,24,.82);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700}
+  .token{position:absolute;transform:translate(-50%,-50%);width:58px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:grab;z-index:3;touch-action:none}
+  .token.dragging{z-index:20;transform:translate(-50%,-50%) scale(1.12);cursor:grabbing}
+  .token.selected .tok-circle{box-shadow:0 0 0 3px var(--gold)}
+  .tok-circle{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:12px;color:#05101f;border:2px solid #fff;position:relative}
+  .tok-foot{position:absolute;top:-5px;right:-6px;font-size:9px;font-weight:900;padding:1px 4px;border-radius:5px;border:1px solid #081222}
+  .tok-foot.D{background:#38bdf8;color:#041322}.tok-foot.E{background:#f5c84b;color:#1e1400}
+  .tok-name{background:rgba(4,12,24,.88);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:5px;max-width:74px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+
+  .score-box{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .team-col{text-align:center}
+  .team-col .nm{font-weight:900;font-size:13px}
+  .placar{font-size:26px;font-weight:900;padding:4px 12px;border-radius:9px;background:#060e1a;border:1px solid var(--line);letter-spacing:2px}
+  .placar.flash{background:#14532d;color:#86efac}
+  .log-box{max-height:210px;overflow-y:auto;background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:8px;font-size:12px}
+  .log-item{padding:4px 0;border-bottom:1px solid rgba(255,255,255,.06)}
+  .bar-track{height:8px;background:#081222;border-radius:999px;overflow:hidden;flex:1;display:flex}
+  .bar-h{background:var(--acc);height:100%}.bar-a{background:var(--blue);height:100%}
+  .stat-row{display:grid;grid-template-columns:46px 1fr 46px;align-items:center;gap:8px;font-size:11px;margin-bottom:7px}
+  .stat-lbl{text-align:center;color:var(--mut);font-weight:700;font-size:10px;margin-bottom:2px}
+
+  table{width:100%;border-collapse:collapse;font-size:11px}
+  th,td{padding:6px 4px;border-bottom:1px solid rgba(255,255,255,.07);text-align:left}
+  th{color:var(--mut);font-weight:800}
+  .g4 td:first-child{color:#4ade80;font-weight:900}
+  .z4 td:first-child{color:#f87171;font-weight:900}
+
+  .bf-wrap{background:linear-gradient(180deg,#122d54 0%,#0b1a33 100%);border:1px solid #2b4e82;border-radius:12px;padding:8px}
+  .bf-hdr{background:#09182e;border:1px solid #2a4d7e;border-radius:8px;padding:7px 10px;text-align:center;font-weight:900;color:var(--gold);font-size:13px;margin-bottom:8px}
+  .bf-match{display:grid;grid-template-columns:1fr 56px 1fr;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;font-size:11px;cursor:pointer}
+  .bf-match:hover,.bf-match.active{background:rgba(245,200,75,.14);outline:1px solid rgba(245,200,75,.45)}
+  .bf-score{text-align:center;font-weight:900;background:#071122;border-radius:5px;padding:2px 0;color:#fff}
+  .bf-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .bf-team-hdr{padding:5px 7px;font-weight:900;font-size:12px;border-radius:6px;display:flex;justify-content:space-between}
+  .bf-line{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .bf-line.sub{padding-left:12px;color:#cbd5e1}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(2,6,14,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:60}
+  .modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:460px;max-height:86dvh;overflow-y:auto}
+  nav{display:grid;grid-template-columns:repeat(5,1fr);background:var(--nav);border-top:1px solid var(--line);flex-shrink:0}
+  .nav-btn{background:none;border:none;color:var(--mut);padding:8px 4px;font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+  .nav-btn.active{color:var(--gold);background:rgba(245,200,75,.08)}
+  .nav-ico{font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header id="hdr"></header>
+  <main id="main"></main>
+  <nav id="nav"></nav>
+</div>
+<div id="modal-root"></div>
+
+<script>
+(function(){
+  'use strict';
+  const SAVE_KEY = 'brasmanager_v13_brasfoot';
+  const POS_ORDER = { GOL:0, ZAG:1, LAT:2, MEI:3, ATA:4 };
+  const POS_SHORT = { GOL:'G', ZAG:'Z', LAT:'L', MEI:'M', ATA:'A' };
+  const TRAITS = ['Finalização','Passe Curto','Visão de Jogo','Desarme','Velocidade','Bola Parada','Frieza','Impulsão','Resistência','Liderança'];
+  const PERSONALITIES = ['Líder','Decisivo','Guerreiro','Profissional','Temperamental','Ansioso'];
+  const SPEECH_TEMPLATES = {
+    Líder: [
+      'Mantemos a cabeça fria e cobramos intensidade até o apito final.',
+      'Vestiário unido: quem errar agora tem que correr o dobro na próxima.'
+    ],
+    Decisivo: [
+      'Jogo grande é onde eu quero a bola no pé para resolver.',
+      'Se tiver uma chance clara na área, pode deixar comigo.'
+    ],
+    Guerreiro: [
+      'Falta força? Se precisar, eu divido até com o ombro.',
+      'Não tem bola perdida enquanto eu estiver em campo.'
+    ],
+    Profissional: [
+      'Foco total no plano tático e na recuperação física.',
+      'Trabalho quieto todo dia para estar pronto quando chamarem.'
+    ],
+    Temperamental: [
+      'Não engulo arbitragem caseira nem provocação barata.',
+      'Se o jogo esquentar, eu não vou abaixar a cabeça.'
+    ],
+    Ansioso: [
+      'Quero mostrar serviço logo para ganhar confiança da torcida.',
+      'Às vezes a cabeça acelera demais, mas estou me cobrando.'
+    ]
+  };
+
+  const SERIE_A = [
+    ['Flamengo','FLA','#c81e1e','#111827',['Rossi','Varela','Léo Ortiz','Léo Pereira','Ayrton Lucas','Pulgar','Saúl','Arrascaeta','Samuel Lino','Luiz Araújo','Pedro'],['Matheus Cunha','Danilo','Viña','Allan','De la Cruz','Bruno Henrique','Plata']],
+    ['Palmeiras','PAL','#15803d','#ffffff',['Carlos Miguel','Khellven','Gustavo Gómez','Murilo','Piquerez','Aníbal Moreno','Andreas Pereira','Raphael Veiga','Jhon Arias','Flaco López','Vitor Roque'],['Lomba','Barboza','Giay','Lucas Evangelista','Maurício','Felipe Anderson','Luighi']],
+    ['Cruzeiro','CRU','#1d4ed8','#ffffff',['Cássio','William','Fabrício Bruno','Lucas Villalba','Kaiki','Lucas Romero','Gerson','Matheus Pereira','Gabriel Pec','Wanderson','Kaio Jorge'],['Léo Aragão','Fagner','Jonathan Jesus','Christian','Eduardo','Marquinhos','Bolasie']],
+    ['Fluminense','FLU','#7f1d1d','#14532d',['Fábio','Samuel Xavier','Thiago Silva','Freytes','Arana','Martinelli','Hércules','Savarino','Canobbio','Hulk','John Kennedy'],['Vitor Eudes','Guga','Ignácio','Nonato','Lima','Keno','Everaldo']],
+    ['Bahia','BAH','#1e40af','#dc2626',['Marcos Felipe','Gilberto','Kanu','Gabriel Xavier','Juba','Caio Alexandre','Jean Lucas','Éverton Ribeiro','Ademir','Erik Pulga','Willian José'],['Danilo Fernandes','Arias','Ramos Mingo','Rezende','Cauly','Kayky','Lucho Rodríguez']],
+    ['Athletico-PR','CAP','#991b1b','#111827',['Mycael','Leo Godoy','Thiago Heleno','Mateo Gamarra','Esquivel','Felipinho','Bruno Zapelli','Bruno Praxedes','Cuello','Mastriani','Julimar'],['Santos','Madson','Kaique Rocha','Christian','João Cruz','Caniggia','Di Yorio']],
+    ['Santos','SAN','#e2e8f0','#0f172a',['Brazão','Rodinei','Gil','Luan Peres','Escobar','João Schmidt','Arthur Melo','Coutinho','Cebolinha','Rony','Neymar Jr'],['João Paulo','Hayner','Zé Ivaldo','Rincón','Thaciano','Guilherme','Deivid Washington']],
+    ['Bragantino','RBB','#f8fafc','#dc2626',['Cleiton','Andrés Hurtado','Eduardo Santos','Pedro Henrique','Juninho Capixaba','Matheus Fernandes','Lucas Evangelista','Lincoln','Helinho','Mosquera','Eduardo Sasha'],['Lucão','Nathan','Luan Cândido','Jadsom','Gustavinho','Henry Mosquera','Thiago Borbas']],
+    ['Vasco','VAS','#f1f5f9','#0f172a',['Léo Jardim','Paulo Henrique','João Victor','Maurício Lemos','Lucas Piton','Hugo Moura','Tchê Tchê','Philippe Coutinho','David','Adson','Vegetti'],['Daniel Fuzato','Puma Rodríguez','Lucas Freitas','Jair','Payet','Rayan','GB']],
+    ['Atlético-MG','CAM','#e5e7eb','#111827',['Everson','Natanael','Lyanco','Júnior Alonso','Guilherme Arana','Alan Franco','Fausto Vera','Gustavo Scarpa','Bernard','Paulista','Cuello'],['Mendes','Saravia','Igor Rabello','Otávio','Igor Gomes','Deyverson','Cadu']],
+    ['São Paulo','SAO','#dc2626','#111827',['Rafael','Igor Vinícius','Arboleda','Alan Franco','Welington','Luiz Gustavo','Alisson','Lucas Moura','Oscar','Ferreirinha','Calleri'],['Jandrei','Rafinha','Sabino','Bobadilla','Marcos Antônio','Wellington Rato','André Silva']],
+    ['Corinthians','COR','#f8fafc','#111827',['Hugo Souza','Matheuzinho','André Ramalho','Gustavo Henrique','Bidu','Raniele','José Martínez','Rodrigo Garro','Jesse Lingard','Memphis Depay','Yuri Alberto'],['Matheus Donelli','Félix Torres','Cacá','Charles','Alex Santana','Tallés Magno','Pedro Raul']],
+    ['Coritiba','CFC','#166534','#ffffff',['Pedro Morisco','Natanael','Marcão','Bruno Melo','Jamerson','Sebastián Gómez','Matheus Frizzo','Josué','Lucas Ronier','Robson','Júnior Brumado'],['Gabriel','Fransérgio','Benítez','Vini Paulista','Figueiredo','Yago','Matheus Davó']],
+    ['Vitória','VIT','#b91c1c','#111827',['Lucas Arcanjo','Raúl Cáceres','Wagner Leonardo','Neris','Lucas Esteves','Willian Oliveira','Matheuzinho','Léo Naldi','Osvaldo','Janderson','Alerrandro'],['Gabriel','Willean Lepo','Reynaldo','Filipi Machado','Pablo','Carlos Eduardo','Everaldo']],
+    ['Mirassol','MIR','#eab308','#166534',['Alex Muralha','Lucas Ramon','João Victor','Luiz Otávio','Zeca','Neto Moura','Danielzinho','Gabriel','Negueba','Fernandinho','Dellatorre'],['Vanderlei','Warley','Lucas Gazal','Yago Felipe','Chico Kim','Isnaldo','Cristian']],
+    ['Grêmio','GRE','#0284c7','#0f172a',['Weverton','João Pedro','Kannemann','Jemerson','Reinaldo','Villasanti','Dodi','Cristaldo','Pavón','Carlos Vinícius','Braithwaite'],['Marchesín','Fábio','Rodrigo Ely','Edenílson','Monsalve','Aravena','Arezo']],
+    ['Botafogo','BOT','#e2e8f0','#0f172a',['John','Vitor','Bastos','Ferraresi','Alex Telles','Gregore','Marlon Freitas','Ziyech','Savarino','Luiz Henrique','Tiquinho Soares'],['Gatito','Mateo Ponte','Barboza','Allan','Eduardo','Júnior Santos','Matheus Martins']],
+    ['Internacional','INT','#dc2626','#ffffff',['Rochet','Bruno Gomes','Vitão','Gabriel Mercado','Bernabei','Fernando','Thiago Maia','Alan Patrick','Wesley','Rafael Borré','Enner Valencia'],['Anthoni','Bustos','Rogel','Rômulo','Bruno Tabata','Gustavo Prado','Lucca']],
+    ['Remo','REM','#1e3a8a','#e2e8f0',['Marcelo Rangel','Diogo Batista','Rafael Castro','Léo Andrade','Nathan','Pavani','Jaderson','Giovanni Pavani','Pedro Vitor','Ytalo','Ribamar'],['Léo Lang','Kevemm','Sávio','Adsson','Marco Antônio','Felipinho','Ronald']],
+    ['Chapecoense','CHA','#15803d','#ffffff',['Léo Vieira','Marcelinho','Bruno Leonardo','Eduardo Doma','Kelvi','Foguinho','Rafael Carvalheira','Giovanni Augusto','Marcinho','Mário Sérgio','Perotti'],['Cavichioli','Maílton','Habraão','Tárik','Thomás','Wallison','Ênio']]
+  ];
+
+  const SERIE_B = [
+    ['Novorizontino','NOV','#facc15','#111827',['Jordi','Rodrigo Soares','Rafael Donato','Patrick','Reverson','Geovane','Eduardo','Marlon','Waguininho','Rodolfo','Neto Pessoa'],['Airton','Luisão','Léo Tocantins','Rômulo','Bruno Silva','Fabrício Daniel','Jenison']],
+    ['Juventude','JUV','#16a34a','#ffffff',['Gabriel','João Lucas','Zé Marcos','Rodrigo Sam','Alan Ruschel','Jadson','Caíque','Nenê','Lucas Barbosa','Erick Farias','Gilberto'],['Gustavo','Ewerthon','Abner','Luis Oyama','Mandaca','Marcelinho','Rildo']],
+    ['Fortaleza','FOR','#1d4ed8','#dc2626',['João Ricardo','Tinga','Britez','Titi','Bruno Pacheco','Zé Welison','Hércules','Pochettino','Moisés','Yago Pikachu','Lucero'],['Santos','Mancuso','Kuscevic','Pedro Augusto','Calebe','Marinho','Breno Lopes']],
+    ['Vila Nova','VIL','#dc2626','#ffffff',['Dênis Júnior','Elias','Jemmes','Quintero','Rhuan','Cristiano',' Ralf','Igor Henrique','Alessandra','Júnior Todinho','Henrique Almeida'],['Halls','Du Fernandes','Vanderley','João Lucas','Arílson','Juan Christian','Gabriel Poveda']],
+    ['Criciúma','CRI','#facc15','#111827',['Gustavo','Claudinho','Rodrigo','Tobias Figueiredo','Trauco','Barreto','Newton','Fellipe Mateus','Yannick Bolasie','Arthur Caíke','Allano'],['Caíque','Jonathan','Wilker Ángel','Marquinhos Gabriel','Eliton','Marcelo Hermes','Pedro Rocha']],
+    ['Atlético-GO','ACG','#dc2626','#111827',['Ronaldo','Maguinho','Luiz Felipe','Adriano Martins','Guilherme Romão','Rhaldney','Baralhas','Shaylon','Luiz Fernando','Derek','Emiliano Rodríguez'],['Pedro Rangel','Bruno Tubarão','Alix','Gabriel','Zuleta','Jorginho','Vagner Love']],
+    ['Goiás','GOI','#15803d','#ffffff',['Tadeu','Diego Caito','Messias','Lucas Ribeiro','Sander','Marcão','Wellington','Rafael Gava','Welliton Matheus','Paulo Baya','Thiago Galhardo'],['Evertow','Douglas','Reynaldo','Junge','Régis','Breno Herculano','Fábio']],
+    ['Sport','SPO','#b91c1c','#facc15',['Caíque França','Igor Cariús','Rafael Thyere','Chico','Dalberto','Felipe','Lucas Lima','Fabricio Domínguez','Chrystian Barletta','Gustavo Coutinho','Lenny Lobato'],['Thiago Couto','Pedro Lima','Alisson Cassiano','Tití Ortiz','Romarinho','Zé Roberto','Pablo Dyego']],
+    ['Ceará','CEA','#e2e8f0','#111827',['Richard','Rafael Ramos','David Ricardo','João Pedro','Matheus Bahia','Lourenço','Richardson','Lucas Mugni','Aylon','Saulo Mineiro','Erick Pulga'],['Bruno Ferreira','Ramos','Lucas','Deivinho','Jorge Recalde','Facundo Castro','Facundo Barceló']],
+    ['CRB','CRB','#dc2626','#ffffff',['Matheus Albino','Hereda','Saimon','Gustavo Henrique','Willian Formighieri','Falcão','Rômulo','Gegê','Labandeira','Léo Pereira','Anselmo Ramon'],['Vitor Caetano','Matheus Ribeiro','Fábio Alemão','João Pedro','Mike','Rafael Longuine','Kleiton']],
+    ['São Bernardo','SBE','#facc15','#111827',['Alex Alves','Rodrigo Souza','Helder','Alan Santos','Arthur Henrique','Lucas Lima','Romisson','Vitinho','Kayke','Silvinho','Matheus Régis'],['Júnior','Hugo','Pedro Carrerete','Rodrigo','Wesley','João Carlos','Lucas Tocantins']],
+    ['Cuiabá','CUI','#15803d','#facc15',['Walter','Matheus Alexandre','Marllon','Alan Empereur','Ramon','Denilson','Fernando Sobral','Lucas Fernandes','Clayson','Jonathan Cafú','Isidro Pitta'],['Mateus Pasinato','Railan','Bruno Alves',' Filipe Augusto','André Luís','Derik Lacerda','Elton']],
+    ['Avaí','AVA','#2563eb','#ffffff',['César Augusto','Marcos Vinícius','Gustavo Vilar','Jonathan Costa','Mário Sérgio','Zé Ricardo','Pedro Castro','Giovanni','Pedrinho','Hyoran','Gabriel Poveda'],['Otávio','Igor','Tiago Pagnussat','Judson','Andrey','Maurício Garcez','Vagner Love']],
+    ['Operário-PR','OPE','#e2e8f0','#111827',['Rafael Santos','Thales Oleques','Willian Machado','Joseph','Gabriel Feliciano','Índio','Jacy','Boschilia','Rodrigo Rodrigues','Vinícius Mingotti','Ronaldo'],['Gabriel','Pacheco','Fagner','Neto Paraíba','Maxwell','Felipe Augusto','Daniel Lima']],
+    ['Botafogo-SP','BSP','#dc2626','#111827',['João Carlos','Wallison','Bernardo Schappo','Ericson','Jean Victor'
