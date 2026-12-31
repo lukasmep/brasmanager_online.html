@@ -1,4 +1,4 @@
-name: Agentes de QA - BrasManager
+name: Agentes de QA e Implementação - BrasManager
 
 on:
   push:
@@ -6,6 +6,19 @@ on:
   pull_request:
     branches: [ main ]
   workflow_dispatch:
+    inputs:
+      pedido:
+        description: 'O que você quer implementar no brasmanager_online.html?'
+        required: true
+        type: string
+      salvar_em:
+        description: 'Onde salvar se passar nos testes?'
+        required: true
+        default: 'main'
+        type: choice
+        options:
+          - main
+          - pull_request
 
 permissions:
   contents: write
@@ -29,31 +42,45 @@ jobs:
           npm install
           npx playwright install chromium --with-deps
 
-      - name: Loop Autônomo de QA, Auditoria e Auto-Fix
-        id: autonomous_qa
+      - name: Modo 1 - Apenas Testar (Push / Pull Request)
+        if: github.event_name != 'workflow_dispatch'
+        run: |
+          echo "🧪 Modo somente leitura: testando sem alterar nenhum arquivo..."
+          npm run test:all
+
+      - name: Modo 2 - Implementação Cirúrgica + Teste (Sob Demanda)
+        if: github.event_name == 'workflow_dispatch'
+        id: implement_loop
         shell: bash
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          FEATURE_REQUEST: ${{ github.event.inputs.pedido }}
         run: |
           set -o pipefail
-          MAX_ATTEMPTS=5
+          cp brasmanager_online.html brasmanager_online.html.bak
+          MAX_ATTEMPTS=3
           PASSED=false
-          FIXED=false
 
           for i in $(seq 1 $MAX_ATTEMPTS); do
             echo "=========================================="
-            echo "🔄 Tentativa $i de $MAX_ATTEMPTS - Rodando QA e Auditor..."
+            echo "🛠️ Tentativa $i de $MAX_ATTEMPTS - Aplicando implementação cirúrgica..."
             echo "=========================================="
-            rm -f qa-error.log test-output.log
 
+            if ! node agents/feature_implementer.mjs; then
+              echo "❌ Falha ao aplicar patch cirúrgico na tentativa $i."
+              cp brasmanager_online.html.bak brasmanager_online.html
+              continue
+            fi
+
+            rm -f qa-error.log test-output.log
+            echo "🧪 Testando a nova implementação..."
             if npm run test:all 2>&1 | tee test-output.log; then
-              echo "🎉 Todos os testes passaram na tentativa $i!"
+              echo "🎉 Implementação validada com sucesso na tentativa $i!"
               PASSED=true
               break
             fi
 
-            echo "❌ Falha detectada na tentativa $i."
-
+            echo "❌ Testes falharam após a implementação na tentativa $i."
             if [ -f qa-error.log ]; then
               printf "\n--- LOG COMPLETO DO TERMINAL ---\n" >> qa-error.log
               cat test-output.log >> qa-error.log
@@ -61,27 +88,15 @@ jobs:
               cp test-output.log qa-error.log
             fi
 
+            # Restaura o original antes de tentar novamente se for a última tentativa
             if [ "$i" -eq "$MAX_ATTEMPTS" ]; then
-              echo "⛔ Limite de $MAX_ATTEMPTS tentativas atingido sem sucesso."
-              break
-            fi
-
-            if [ "${{ github.event_name }}" = "pull_request" ]; then
-              echo "ℹ️ Evento de Pull Request: encerrando sem auto-fix."
-              break
-            fi
-
-            echo "🛠️ Acionando Agente Corretor (Gemini Auto-Fix)..."
-            if node agents/auto_fixer.mjs; then
-              FIXED=true
-            else
-              echo "❌ Agente Corretor falhou na tentativa $i."
-              break
+              echo "⛔ Limite de $MAX_ATTEMPTS tentativas atingido. Restaurando jogo original..."
+              cp brasmanager_online.html.bak brasmanager_online.html
             fi
           done
 
+          rm -f brasmanager_online.html.bak
           echo "passed=$PASSED" >> "$GITHUB_OUTPUT"
-          echo "fixed=$FIXED" >> "$GITHUB_OUTPUT"
 
           if [ "$PASSED" != "true" ]; then
             exit 1
@@ -94,16 +109,27 @@ jobs:
           name: prints-qa-celular
           path: screenshots/
 
-      - name: Salvar correção validada direto na main
-        if: steps.autonomous_qa.outputs.passed == 'true' && steps.autonomous_qa.outputs.fixed == 'true' && github.event_name != 'pull_request'
+      - name: Salvar implementação validada na main
+        if: github.event_name == 'workflow_dispatch' && steps.implement_loop.outputs.passed == 'true' && github.event.inputs.salvar_em == 'main'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add brasmanager_online.html
           if ! git diff --cached --quiet; then
-            git commit -m "fix: correcao autonoma validada pelo QA [skip ci]"
+            git commit -m "feat: implementacao cirurgica validada pelo QA [skip ci]"
             git push origin HEAD:main
-            echo "✅ Correção 100% testada salva direto na main!"
+            echo "✅ Implementação salva na main (apenas brasmanager_online.html alterado)!"
           else
-            echo "ℹ️ Nenhuma alteração pendente em brasmanager_online.html."
+            echo "ℹ️ Nenhuma alteração em brasmanager_online.html."
           fi
+
+      - name: Abrir Pull Request com implementação validada
+        if: github.event_name == 'workflow_dispatch' && steps.implement_loop.outputs.passed == 'true' && github.event.inputs.salvar_em == 'pull_request'
+        uses: peter-evans/create-pull-request@v6
+        with:
+          commit-message: "feat: implementacao cirurgica validada pelo QA"
+          branch: "feat/implementacao-cirurgica"
+          title: "Feat: ${{ github.event.inputs.pedido }}"
+          body: "Implementação cirúrgica aplicada apenas em `brasmanager_online.html` e validada nos testes de QA e Auditoria."
+          add-paths: |
+            brasmanager_online.html
