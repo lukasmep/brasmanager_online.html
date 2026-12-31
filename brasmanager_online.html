@@ -298,21 +298,26 @@
     return parts[parts.length - 1];
   }
 
+  function isInsideGoalZone(x, y) {
+    return x >= 28 && x <= 72 && y >= 79;
+  }
+
   function calcEffectiveOvr(p, x, y) {
     let base = p.ovr || 70;
     let penalty = 0;
 
     if (p.pos === 'GOL') {
-      if (y < 80) {
-        penalty = Math.min(0.62, 0.18 + (80 - y) * 0.0085);
-      } else if (x < 24 || x > 76) {
-        penalty = 0.12;
+      if (!isInsideGoalZone(x, y)) {
+        // Goleiro fora da área do gol joga muito mal na linha
+        let distY = Math.max(0, 79 - y);
+        let distX = x < 28 ? (28 - x) : (x > 72 ? (x - 72) : 0);
+        penalty = Math.min(0.68, 0.35 + distY * 0.006 + distX * 0.009);
       }
-    } else if (y >= 83) {
-      // Jogador de linha arrastado para o gol
-      penalty = 0.48;
+    } else if (isInsideGoalZone(x, y)) {
+      // Jogador de linha improvisado no gol
+      penalty = 0.52;
     } else if (p.pos === 'ZAG') {
-      if (y < 63) penalty += (63 - y) * 0.008;
+      if (y < 63) penalty += (63 - y) * 0.0085;
       if (x < 18 || x > 82) penalty += 0.06;
     } else if (p.pos === 'LAT') {
       if (y < 50) penalty += (50 - y) * 0.0065;
@@ -323,7 +328,7 @@
       else if (y < 28) penalty += (28 - y) * 0.0065;
     } else if (p.pos === 'ATA') {
       // Atacante arrastado para meio-campo ou zaga perde força progressivamente
-      if (y > 32) penalty += (y - 32) * 0.009;
+      if (y > 32) penalty += (y - 32) * 0.0095;
       if ((x < 26 && p.foot === 'D') || (x > 74 && p.foot === 'E')) penalty += 0.03;
     }
 
@@ -332,8 +337,8 @@
       penalty += (85 - fitness) * 0.002;
     }
 
-    penalty = Math.min(0.65, Math.max(0, penalty));
-    let effOvr = Math.max(20, Math.round(base * (1 - penalty)));
+    penalty = Math.min(0.70, Math.max(0, penalty));
+    let effOvr = Math.max(18, Math.round(base * (1 - penalty)));
     let diff = effOvr - base;
     let status = 'ok';
     if (diff <= -10) status = 'bad';
@@ -354,7 +359,6 @@
       if (remaining.length === 0) return;
       let idx = remaining.findIndex(p => p.pos === slot.role);
       if (idx === -1) {
-        // fallback: melhor ajuste por posição aproximada
         let bestIdx = 0, bestScore = -999;
         remaining.forEach((p, i) => {
           let r = calcEffectiveOvr(p, slot.x, slot.y).effOvr;
@@ -407,21 +411,87 @@
     }
   }
 
-  function getTeamEffectiveStrength(team) {
+  function analyzeTeamTactics(team) {
     ensureTeamTactics(team);
     let starters = team.starters.map(id => team.players.find(p => p.id === id)).filter(Boolean);
-    if (!starters.length) return 60;
-    let sum = 0;
+    let goalPlayers = [], defPlayers = [], midPlayers = [], attPlayers = [];
+    let totalEff = 0;
+
     starters.forEach(p => {
       let pos = team.positions[p.id] || { x: 50, y: 50 };
-      sum += calcEffectiveOvr(p, pos.x, pos.y).effOvr;
+      let eff = calcEffectiveOvr(p, pos.x, pos.y);
+      totalEff += eff.effOvr;
+      if (isInsideGoalZone(pos.x, pos.y)) {
+        goalPlayers.push({ p, eff: eff.effOvr });
+      } else if (pos.y >= 58) {
+        defPlayers.push({ p, eff: eff.effOvr });
+      } else if (pos.y >= 32) {
+        midPlayers.push({ p, eff: eff.effOvr });
+      } else {
+        attPlayers.push({ p, eff: eff.effOvr });
+      }
     });
-    let avg = sum / starters.length;
+
+    let isGoalEmpty = goalPlayers.length === 0;
+    let gkPower = 0;
+    let isImprovisedGk = false;
+    if (!isGoalEmpty) {
+      goalPlayers.sort((a, b) => b.eff - a.eff);
+      gkPower = goalPlayers[0].eff;
+      isImprovisedGk = goalPlayers[0].p.pos !== 'GOL';
+    }
+
+    let avg = (arr) => arr.length ? arr.reduce((s, o) => s + o.eff, 0) / arr.length : 0;
+    let defPower = defPlayers.length ? avg(defPlayers) * Math.min(1.05, 0.55 + defPlayers.length * 0.125) : 15;
+    let midPower = midPlayers.length ? avg(midPlayers) * Math.min(1.05, 0.55 + midPlayers.length * 0.14) : 20;
+    let attPower = attPlayers.length ? avg(attPlayers) * Math.min(1.05, 0.65 + attPlayers.length * 0.18) : 15;
+
+    let overall = starters.length ? (totalEff / starters.length) : 50;
     if (team.roles && team.starters.includes(team.roles.captain)) {
       let cap = team.players.find(p => p.id === team.roles.captain);
-      if (cap && cap.personality === 'Líder') avg += 1.2;
+      if (cap && cap.personality === 'Líder') overall += 1.2;
     }
-    return Math.round(avg);
+
+    let warnings = [];
+    if (isGoalEmpty) {
+      overall -= 26;
+      warnings.push('⚠️ GOL VAZIO! Sem goleiro na meta');
+    } else if (isImprovisedGk) {
+      overall -= 10;
+      warnings.push('⚠️ Jogador de linha improvisado no gol');
+    }
+    if (defPlayers.length === 0) {
+      overall -= 14;
+      warnings.push('⚠️ Defesa vazia');
+    } else if (defPlayers.length === 1) {
+      overall -= 6;
+    }
+    if (attPlayers.length === 0) {
+      overall -= 10;
+      warnings.push('⚠️ Sem atacantes na área');
+    }
+    if (starters.length < 11) {
+      overall -= (11 - starters.length) * 6;
+      warnings.push(`⚠️ Apenas ${starters.length}/11 titulares`);
+    }
+
+    return {
+      overall: Math.max(10, Math.round(overall)),
+      isGoalEmpty,
+      isImprovisedGk,
+      gkPower: Math.round(gkPower),
+      defCount: defPlayers.length,
+      midCount: midPlayers.length,
+      attCount: attPlayers.length,
+      defPower: Math.round(defPower),
+      midPower: Math.round(midPower),
+      attPower: Math.round(attPower),
+      warnings
+    };
+  }
+
+  function getTeamEffectiveStrength(team) {
+    return analyzeTeamTactics(team).overall;
   }
 
     const LEAGUES_META = {
@@ -1269,7 +1339,10 @@
       return b.ovr - a.ovr;
     });
 
-    let teamStr = getTeamEffectiveStrength(userTeam);
+    let tacAnalysis = analyzeTeamTactics(userTeam);
+    let teamStr = tacAnalysis.overall;
+    let warnTxt = tacAnalysis.warnings.length ? tacAnalysis.warnings[0] : 'Arraste jogadores livremente • Toque p/ trocar';
+    let hasCriticalWarn = tacAnalysis.isGoalEmpty || tacAnalysis.defCount === 0;
     let serieSchedule = getSchedule(userTeam.country, userTeam.serie);
     let roundFixtures = serieSchedule.find(s => s.round === G.round) || { matches: [] };
     let userMatch = roundFixtures.matches.find(m => m[0] === userTeam.id || m[1] === userTeam.id);
@@ -1294,7 +1367,7 @@
           </div>
 
           <div class="bfp-mid-info">
-            <div class="bfp-ovr-pill" id="bfp-team-str">Força: ${teamStr} • ${userTeam.tactics.posture}</div>
+            <div class="bfp-ovr-pill" id="bfp-team-str" style="${hasCriticalWarn?'border-color:#ef4444;color:#fca5a5;background:rgba(127,29,29,.9)':''}">Força: ${teamStr} • ${tacAnalysis.isGoalEmpty ? 'GOL VAZIO!' : userTeam.tactics.posture}</div>
             <div class="bfp-next-lbl">${nextTxt}</div>
           </div>
 
@@ -1306,7 +1379,7 @@
 
         <div class="bfp-pitch-area">
           <div class="bfp-pitch" id="bfp-pitch">
-            <div class="bfp-hint" id="bfp-hint">Arraste jogadores livremente • Toque p/ trocar</div>
+            <div class="bfp-hint" id="bfp-hint" style="${hasCriticalWarn?'background:rgba(153,27,27,.92);border-color:#f87171;color:#fff':''}">${warnTxt}</div>
             <svg class="bfp-pitch-svg" viewBox="0 0 300 420" preserveAspectRatio="none">
               <rect x="8" y="8" width="284" height="404" fill="none" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
               <line x1="8" y1="210" x2="292" y2="210" stroke="rgba(255,255,255,0.55)" stroke-width="2"/>
@@ -1438,13 +1511,33 @@
           ovrEl.innerHTML = `${eff.effOvr}${eff.diff < 0 ? `<span class="bf-pc-diff">(${eff.diff})</span>` : ''}`;
         }
 
+        let liveTac = analyzeTeamTactics(userTeam);
         let strEl = document.getElementById('bfp-team-str');
         if (strEl) {
-          strEl.textContent = `Força: ${getTeamEffectiveStrength(userTeam)} • ${userTeam.tactics.posture}`;
+          strEl.textContent = `Força: ${liveTac.overall} • ${liveTac.isGoalEmpty ? 'GOL VAZIO!' : userTeam.tactics.posture}`;
+          if (liveTac.isGoalEmpty || liveTac.defCount === 0) {
+            strEl.style.borderColor = '#ef4444';
+            strEl.style.color = '#fca5a5';
+            strEl.style.background = 'rgba(127,29,29,.9)';
+          } else {
+            strEl.style.borderColor = '';
+            strEl.style.color = '';
+            strEl.style.background = '';
+          }
         }
         let hintEl = document.getElementById('bfp-hint');
         if (hintEl) {
-          hintEl.textContent = `${getShortName(player.name)}: Força ${eff.effOvr}${eff.diff < 0 ? ' (' + eff.diff + ' fora de posição)' : ' (Posição ideal)'}`;
+          if (liveTac.isGoalEmpty) {
+            hintEl.textContent = '⚠️ GOL VAZIO! Sem goleiro na meta — risco de goleada!';
+            hintEl.style.background = 'rgba(153,27,27,.92)';
+            hintEl.style.borderColor = '#f87171';
+            hintEl.style.color = '#fff';
+          } else {
+            hintEl.textContent = `${getShortName(player.name)}: Força ${eff.effOvr}${eff.diff < 0 ? ' (' + eff.diff + ' fora de posição)' : ' (Posição ideal)'}`;
+            hintEl.style.background = '';
+            hintEl.style.borderColor = '';
+            hintEl.style.color = '';
+          }
         }
       });
 
@@ -1784,13 +1877,12 @@
   window.simMinute = function() {
     let m = G.matchData;
     if (m.minute >= 90) { finishMatch(); return; }
-    m.minute += rand(3, 7);
+    m.minute += rand(3, 6);
     if (m.minute > 90) m.minute = 90;
 
-    let hStr = getTeamEffectiveStrength(m.homeTeam);
-    let aStr = getTeamEffectiveStrength(m.awayTeam);
+    let hTac = analyzeTeamTactics(m.homeTeam);
+    let aTac = analyzeTeamTactics(m.awayTeam);
 
-    // Ajuste pela postura tática
     let posturaMod = (team) => {
       let p = team.tactics ? team.tactics.posture : 'Equilibrada';
       if (p === 'Muito Ofensiva') return 3;
@@ -1799,9 +1891,10 @@
       if (p === 'Muito Defensiva') return -3;
       return 0;
     };
-    let hPower = hStr + 2 + posturaMod(m.homeTeam); // leve mando de campo
-    let aPower = aStr + posturaMod(m.awayTeam);
-    let homeShare = Math.max(25, Math.min(75, Math.round(50 + (hPower - aPower) * 1.4)));
+
+    let hPower = hTac.overall + 2 + posturaMod(m.homeTeam);
+    let aPower = aTac.overall + posturaMod(m.awayTeam);
+    let homeShare = Math.max(20, Math.min(80, Math.round(50 + (hPower - aPower) * 1.45)));
     m.stats.posH = homeShare;
     m.stats.posA = 100 - homeShare;
 
@@ -1824,19 +1917,57 @@
       return p ? p.name : team.name;
     };
 
-    let eventRoll = Math.random();
-    if (eventRoll < 0.34) {
-      let homeAttacks = (Math.random() * 100) < homeShare;
+    // Se algum time estiver sem goleiro no gol, o adversário chuta de qualquer lugar!
+    let anyEmptyGoal = hTac.isGoalEmpty || aTac.isGoalEmpty;
+    let attackFreq = anyEmptyGoal ? 0.56 : 0.34;
+
+    if (Math.random() < attackFreq) {
+      let attBias = homeShare;
+      if (aTac.isGoalEmpty && !hTac.isGoalEmpty) attBias = Math.min(90, attBias + 24);
+      if (hTac.isGoalEmpty && !aTac.isGoalEmpty) attBias = Math.max(10, attBias - 24);
+
+      let homeAttacks = (Math.random() * 100) < attBias;
       let attTeam = homeAttacks ? m.homeTeam : m.awayTeam;
       let defTeam = homeAttacks ? m.awayTeam : m.homeTeam;
-      let attEff = homeAttacks ? hStr : aStr;
-      let defEff = homeAttacks ? aStr : hStr;
-      let goalChance = Math.max(0.22, Math.min(0.75, 0.42 + (attEff - defEff) * 0.015));
+      let attTac = homeAttacks ? hTac : aTac;
+      let defTac = homeAttacks ? aTac : hTac;
+
+      // Caso extremo: adversário jogando SEM GOLEIRO NA META!
+      if (defTac.isGoalEmpty) {
+        let scorer = pickAttacker(attTeam);
+        let openGoalChance = attTac.attCount === 0 ? 0.68 : 0.90;
+        if (Math.random() < openGoalChance) {
+          if (homeAttacks) m.homeGoals++; else m.awayGoals++;
+          let msgs = [
+            `🚨 <strong>${m.minute}' GOL ABERTO!</strong> Sem goleiro na meta do ${defTeam.name}, ${scorer} (${attTeam.name}) só empurra para as redes!`,
+            `🚀 <strong>${m.minute}' GOLAÇO DO MEIO-CAMPO!</strong> ${scorer} (${attTeam.name}) vê o gol do ${defTeam.name} vazio e manda direto pro fundo da rede!`,
+            `⚽ <strong>${m.minute}' GOL FÁCIL!</strong> Meta completamente aberta do ${defTeam.name}, ${scorer} (${attTeam.name}) amplia!`
+          ];
+          m.logs.unshift(msgs[rand(0, msgs.length - 1)]);
+        } else {
+          m.logs.unshift(`😱 ${m.minute}' Incrível! Mesmo com o gol do ${defTeam.name} vazio, ${scorer} (${attTeam.name}) manda pra fora!`);
+        }
+        render();
+        return;
+      }
+
+      // Cálculo realista considerando ataque vs defesa + goleiro
+      let defRating = (defTac.defPower * 0.55) + (defTac.gkPower * 0.45);
+      let attRating = (attTac.attPower * 0.65) + (attTac.midPower * 0.35);
+      let goalChance = 0.38 + (attRating - defRating) * 0.014;
+
+      if (defTac.isImprovisedGk) goalChance += 0.28;
+      if (defTac.defCount === 0) goalChance += 0.25;
+      else if (defTac.defCount === 1) goalChance += 0.12;
+      if (attTac.attCount === 0) goalChance *= 0.40;
+
+      goalChance = Math.max(0.08, Math.min(0.88, goalChance));
 
       let setPieceRoll = Math.random();
       if (setPieceRoll < 0.14) {
         let taker = pickTaker(attTeam, 'penalty');
-        if (Math.random() < 0.78) {
+        let penChance = defTac.isImprovisedGk ? 0.94 : 0.78;
+        if (Math.random() < penChance) {
           if (homeAttacks) m.homeGoals++; else m.awayGoals++;
           m.logs.unshift(`⚽ <strong>${m.minute}' GOL DE PÊNALTI!</strong> ${taker} (${attTeam.name}) bate com categoria!`);
         } else {
@@ -1862,7 +1993,7 @@
       } else if (Math.random() < goalChance) {
         let scorer = pickAttacker(attTeam);
         if (homeAttacks) m.homeGoals++; else m.awayGoals++;
-        m.logs.unshift(`⚽ <strong>${m.minute}' GOL!</strong> ${scorer} (${attTeam.name}) balança as redes!`);
+        m.logs.unshift(`⚽ <strong>${m.minute}' GOL!</strong> ${scorer} (${attTeam.name}) balança as redes!${defTac.isImprovisedGk ? ' (Goleiro improvisado não alcançou!)' : ''}`);
       } else {
         m.logs.unshift(`🔥 ${m.minute}' Grande chance do ${attTeam.name}, mas a defesa segura!`);
       }
