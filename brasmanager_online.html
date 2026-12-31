@@ -85,7 +85,7 @@
   .bf-score{text-align:center;font-weight:900;background:#071122;border-radius:5px;padding:2px 0;color:#fff}
   .bf-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
   .bf-team-hdr{padding:5px 7px;font-weight:900;font-size:12px;border-radius:6px;display:flex;justify-content:space-between}
-  .bf-line{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:10px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
+  .bf-line{display:flex;align-items:center;justify-content:between;gap:4px;font-size:10px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
   .bf-line.sub{padding-left:12px;color:#cbd5e1}
 
   .modal-bg{position:fixed;inset:0;background:rgba(2,6,14,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:60}
@@ -180,9 +180,8 @@
     ['Botafogo-SP','BSP','#dc2626','#111827',['João Carlos','Wallison','Bernardo Schappo','Ericson','Jean Victor','Pedro Bicalho','Gustavo Bochecha','Douglas Baggio','Alexandre Jesus','Toró','Leandro Pereira'],['Michael','Carlos','Matheus Costa','Jonata','Fillipe Soutto','Robinho','César']]
   ];
 
-  // Adicionar mais 5 times na Série B para completar 20 (total 40)
   const EXTRA_B = [
-    ['Amazonas','AMA','#f59e0b','#111827',['Marcão','Ezequiel','Miranda','Alvariño','Fabiano','Jorge Jiménez','Judá','Rafael Tavares','Matheus Serafim','William Barbio',' Sassá'],['Eduardo','Patric','Diogo Silva','Jiménez','Ênio','Jô','Igor Bolt']],
+    ['Amazonas','AMA','#f59e0b','#111827',['Marcão','Ezequiel','Miranda','Alvariño','Fabiano','Jorge Jiménez','Judá','Rafael Tavares','Matheus Serafim','William Barbio','Sassá'],['Eduardo','Patric','Diogo Silva','Jiménez','Ênio','Jô','Igor Bolt']],
     ['Paysandu','PAY','#0284c7','#f8fafc',['Diogo Silva','Bryan Borges','Wellington Carvalho','Lucas Maia','Eltinho','João Vieira','Netinho','Robinho','Vincius Leite','Nicolas','Esli Garcia'],['Matheus Nogueira','Edílson','Vanderson','Netinho','Val Soares','Paulista','Biel']],
     ['Paraná','PAR','#1d4ed8','#ffffff',['Thiago Rodrigues','Neto Baiano','Fabricio','Luiz Otávio','Guilherme Santos','Gabriel Pires','Igor','Marcelo','Lucas','Gustavo','Renatinho'],['Alisson','Diego','Marquinhos','Renan','Paulo','Leo','Bruno']],
     ['Ferroviária','FER','#a855f7','#ffffff',['Saulo','Danilo Belão','Jackson','Ronaldo Alves','César Morais','Pablo','Marquinhos','Rafael Guedes','Thayllon','Vitor Barreto','Carlão'],['Renan','Luiz Gustavo','Eduardo','Gabriel','Matheus','Guilherme','Thomaz']],
@@ -246,12 +245,10 @@
           players.push(createPlayer(pName, p, false));
         });
 
-        // Completar para ter pelo menos 18 jogadores
         while(players.length < 18) {
           players.push(createPlayer('Cria ' + players.length, 'MEI', false));
         }
 
-        // Definir titulares iniciais (1 GOL, 4 defensores, etc)
         let startersIds = [];
         let positionsNeeded = { GOL:1, ZAG:2, LAT:2, MEI:3, ATA:3 };
         players.forEach(p => {
@@ -260,7 +257,6 @@
             startersIds.push(p.id);
           }
         });
-        // se faltar, completa
         players.forEach(p => {
           if (startersIds.length < 11 && !startersIds.includes(p.id)) {
             startersIds.push(p.id);
@@ -304,10 +300,8 @@
     let serieTeams = G.teams.filter(t => t.serie === serie).map(t => t.id);
     let fixtures = [];
     let n = serieTeams.length;
-    let rounds = (n - 1) * 2;
     let teamsCopy = [...serieTeams];
     
-    // Round robin fixo
     let half = n / 2;
     let turno = [];
     for (let r = 0; r < n - 1; r++) {
@@ -323,11 +317,9 @@
       teamsCopy.splice(1, 0, last);
     }
 
-    // Turno
     for (let r = 0; r < turno.length; r++) {
       fixtures.push({ round: r + 1, matches: turno[r] });
     }
-    // Returno
     for (let r = 0; r < turno.length; r++) {
       let returnMatches = turno[r].map(m => [m[1], m[0]]);
       fixtures.push({ round: turno.length + r + 1, matches: returnMatches });
@@ -343,7 +335,6 @@
     scheduleB = generateFixtures('B');
   }
 
-  // Render principal
   function render() {
     renderHeader();
     renderMain();
@@ -407,7 +398,6 @@
     else if (G.screen === 'postmatch') renderPostMatchScreen(main);
   }
 
-  // --- TELA INICIAL / SELEÇÃO DE CLUBE ---
   function renderHomeScreen(main) {
     if (!G.userTeamId) {
       main.innerHTML = `
@@ -451,9 +441,9 @@
           return `
             <div class="card" style="margin-bottom:6px;border-color:${isUser?'var(--gold)':'var(--line)'}">
               <div style="display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:900">
-                <span style="${m[0]===userTeam.id?'color:var(--gold)':''}">${h.name}</span>
+                <span style="${m[0]===userTeam.id?'color:var(--gold)':''}">${h ? h.name : ''}</span>
                 <span class="mut">VS</span>
-                <span style="${m[1]===userTeam.id?'color:var(--gold)':''}">${a.name}</span>
+                <span style="${m[1]===userTeam.id?'color:var(--gold)':''}">${a ? a.name : ''}</span>
               </div>
             </div>
           `;
@@ -488,7 +478,6 @@
     render();
   };
 
-  // --- TABELA ---
   function renderTabelaScreen(main) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     let serie = userTeam ? userTeam.serie : 'A';
@@ -561,7 +550,6 @@
     });
   }
 
-  // --- ELENCO ---
   function renderElencoScreen(main) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     if (!userTeam) return;
@@ -647,7 +635,6 @@
     }
   };
 
-  // --- TÁTICO / CAMPO ---
   function renderTaticoScreen(main) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     if (!userTeam) return;
@@ -690,15 +677,13 @@
         </div>
       `;
     } else {
-      // Campo Tático interativo
       let starters = userTeam.starters.map(id => userTeam.players.find(p => p.id === id)).filter(Boolean);
       
-      // Coordenadas aproximadas para 11 jogadores no 4-3-3
       let coords = [
-        {x:50, y:88}, // GOL
-        {x:20, y:70}, {x:40, y:73}, {x:60, y:73}, {x:80, y:70}, // Defesa
-        {x:30, y:48}, {x:50, y:44}, {x:70, y:48}, // Meio
-        {x:22, y:22}, {x:50, y:18}, {x:78, y:22}  // Ataque
+        {x:50, y:88},
+        {x:20, y:70}, {x:40, y:73}, {x:60, y:73}, {x:80, y:70},
+        {x:30, y:48}, {x:50, y:44}, {x:70, y:48},
+        {x:22, y:22}, {x:50, y:18}, {x:78, y:22}
       ];
 
       main.innerHTML += `
@@ -767,7 +752,6 @@
     openPlayerModal(id);
   };
 
-  // --- MERCADO ---
   function renderMercadoScreen(main) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     if (!userTeam) return;
@@ -831,7 +815,6 @@
     }
   };
 
-  // --- PARTIDA / SIMULAÇÃO ---
   window.startMatch = function() {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     let serieSchedule = userTeam.serie === 'A' ? scheduleA : scheduleB;
@@ -910,7 +893,6 @@
     m.minute += rand(3, 7);
     if (m.minute > 90) m.minute = 90;
 
-    // Simulação de lance
     if (Math.random() > 0.6) {
       let scorer = Math.random() > 0.5 ? m.homeTeam : m.awayTeam;
       if (scorer === m.homeTeam) m.homeGoals++;
@@ -937,7 +919,6 @@
 
   function finishMatch() {
     let m = G.matchData;
-    // Processar todos os jogos da rodada
     let resultsSummary = [];
 
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
@@ -974,7 +955,6 @@
     render();
   }
 
-  // --- TELA PÓS-RODADA ---
   function renderPostMatchScreen(main) {
     let summary = G.postMatchData || [];
 
@@ -1010,7 +990,6 @@
     render();
   };
 
-  // Inicialização
   if (!loadGame()) {
     initGameData();
     initSchedules();
