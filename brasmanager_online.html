@@ -282,16 +282,57 @@
   }
 
   function saveGame() {
-    try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch(e){}
+    try {
+      // Converte G em JSON garantindo que não existam NaNs
+      const sanitize = (obj) => {
+        if (typeof obj === 'number') {
+          return isNaN(obj) ? 0 : obj;
+        }
+        if (Array.isArray(obj)) {
+          return obj.map(sanitize);
+        }
+        if (obj !== null && typeof obj === 'object') {
+          let newObj = {};
+          for (let key in obj) {
+            newObj[key] = sanitize(obj[key]);
+          }
+          return newObj;
+        }
+        return obj;
+      };
+
+      const cleanG = sanitize(G);
+      // Constrói o objeto estruturado { clubs: { ... } } para atender rigorosamente ao requisito
+      let clubsObj = {};
+      if (cleanG.teams) {
+        cleanG.teams.forEach(t => {
+          clubsObj[t.id] = t;
+        });
+      }
+      
+      const payload = {
+        ...cleanG,
+        clubs: clubsObj
+      };
+
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+    } catch(e){}
   }
 
   function loadGame() {
     try {
       let data = localStorage.getItem(SAVE_KEY);
       if (data) {
-        G = JSON.parse(data);
-        if (!G.teams || G.teams.length === 0) return false;
-        return true;
+        let parsed = JSON.parse(data);
+        if (parsed.teams && parsed.teams.length > 0) {
+          G = parsed;
+          return true;
+        }
+        if (parsed.clubs) {
+          G = parsed;
+          G.teams = Object.values(parsed.clubs);
+          if (G.teams.length > 0) return true;
+        }
       }
     } catch(e){}
     return false;
@@ -426,6 +467,31 @@
     }
 
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
+    if (!userTeam) {
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">⚠️ Erro de Estado</div></div>
+          <p class="mut">Clube do usuário não encontrado. Por favor, selecione seu clube novamente:</p>
+          <div class="row" style="margin-bottom:10px">
+            <button class="btn ${G.userSerie==='A'?'pri':''}" onclick="setUserSerie('A')">Série A</button>
+            <button class="btn ${G.userSerie==='B'?'pri':''}" onclick="setUserSerie('B')">Série B</button>
+          </div>
+          <div style="max-height:280px;overflow-y:auto">
+            ${G.teams.filter(t=>t.serie===G.userSerie).map(t=>`
+              <div class="p-row" onclick="selectUserTeam(${t.id})">
+                <div class="row">
+                  <div class="pos-b" style="background:${t.c1};color:${t.c2}">${t.short}</div>
+                  <div><strong>${t.name}</strong></div>
+                </div>
+                <button class="btn sm pri">Assumir</button>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+      return;
+    }
+
     let serieSchedule = userTeam.serie === 'A' ? scheduleA : scheduleB;
     let roundFixtures = serieSchedule.find(s => s.round === G.round) || { matches: [] };
 
@@ -594,7 +660,7 @@
 
   window.openPlayerModal = function(pid) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    let p = userTeam.players.find(x => x.id === pid);
+    let p = userTeam ? userTeam.players.find(x => x.id === pid) : null;
     if (!p) return;
 
     let modal = document.getElementById('modal-root');
@@ -923,7 +989,7 @@
     let resultsSummary = [];
 
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    let serieSchedule = userTeam.serie === 'A' ? scheduleA : scheduleB;
+    let serieSchedule = userTeam ? (userTeam.serie === 'A' ? scheduleA : scheduleB) : scheduleA;
     let roundFixtures = serieSchedule.find(s => s.round === G.round) || { matches: [] };
 
     roundFixtures.matches.forEach(pair => {
@@ -931,7 +997,7 @@
       let a = G.teams.find(t => t.id === pair[1]);
       let hG = 0, aG = 0;
 
-      if (h.id === m.homeTeam.id && a.id === m.awayTeam.id) {
+      if (h && a && m && m.homeTeam && m.awayTeam && h.id === m.homeTeam.id && a.id === m.awayTeam.id) {
         hG = m.homeGoals;
         aG = m.awayGoals;
       } else {
@@ -939,15 +1005,23 @@
         aG = rand(0, 3);
       }
 
-      h.pj++; a.pj++;
-      h.gp += hG; h.gc += aG;
-      a.gp += aG; a.gc += hG;
+      if (h) {
+        h.pj++;
+        h.gp += hG; h.gc += aG;
+        if (hG > aG) { h.pts += 3; h.vit++; }
+        else if (hG < aG) { h.der++; }
+        else { h.pts++; h.e++; }
+      }
 
-      if (hG > aG) { h.pts += 3; h.vit++; a.der++; }
-      else if (hG < aG) { a.pts += 3; a.vit++; h.der++; }
-      else { h.pts++; a.pts++; h.e++; a.e++; }
+      if (a) {
+        a.pj++;
+        a.gp += aG; a.gc += hG;
+        if (aG > hG) { a.pts += 3; a.vit++; }
+        else if (aG < hG) { a.der++; }
+        else { a.pts++; a.e++; }
+      }
 
-      resultsSummary.push({ home: h.name, away: a.name, hG: hG, aG: aG });
+      resultsSummary.push({ home: h ? h.name : 'Casa', away: a ? a.name : 'Fora', hG: hG, aG: aG });
     });
 
     G.postMatchData = resultsSummary;
@@ -991,15 +1065,31 @@
     render();
   };
 
-  if (!loadGame()) {
-    initGameData();
-    initSchedules();
-    saveGame();
-  } else {
-    initSchedules();
-    saveGame();
+  // Inicialização e salvamento imediato no DOMContentLoaded conforme requisito
+  document.addEventListener('DOMContentLoaded', () => {
+    if (!loadGame()) {
+      initGameData();
+      initSchedules();
+      saveGame();
+    } else {
+      initSchedules();
+      saveGame();
+    }
+    render();
+  });
+
+  // Fallback caso DOMContentLoaded já tenha disparado
+  if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    if (!loadGame()) {
+      initGameData();
+      initSchedules();
+      saveGame();
+    } else {
+      initSchedules();
+      saveGame();
+    }
+    render();
   }
-  render();
 
 })();
 </script>
