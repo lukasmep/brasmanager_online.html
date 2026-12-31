@@ -2,7 +2,7 @@ import fs from 'fs';
 
 const API_KEY = process.env.GEMINI_API_KEY;
 const FEATURE_REQUEST = (process.env.FEATURE_REQUEST || '').trim();
-const MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+const MODEL = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
 const TARGET_FILE = 'brasmanager_online.html';
 
 if (!API_KEY) {
@@ -24,9 +24,7 @@ Você é um engenheiro de software sênior fazendo uma EDIÇÃO CIRÚRGICA no ar
 PEDIDO DO USUÁRIO:
 ${FEATURE_REQUEST}
 
-${errorLog ? `ERRO NA TENTATIVA ANTERIOR (corrija mantendo o pedido acima):
-${errorLog}
-` : ''}
+${errorLog ? `ERRO NA TENTATIVA ANTERIOR (corrija mantendo o pedido acima):\n${errorLog}\n` : ''}
 
 REGRAS OBRIGATÓRIAS:
 1. NÃO reescreva o arquivo inteiro.
