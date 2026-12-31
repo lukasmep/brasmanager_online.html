@@ -29,7 +29,8 @@ ${htmlCode}
 
 async function runAutoFixer() {
   console.log('🛠️ [Agente Corretor] Enviando erro para análise do Gemini...');
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${API_KEY}`;
+  const model = 'gemini-3.5-flash-lite';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${API_KEY}`;
 
   const res = await fetch(url, {
     method: 'POST',
