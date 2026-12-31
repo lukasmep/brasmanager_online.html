@@ -29,9 +29,63 @@ jobs:
           npm install
           npx playwright install chromium --with-deps
 
-      - name: Rodar Agentes de QA e Auditoria
-        id: qa
-        run: npm run test:all
+      - name: Loop Autônomo de QA, Auditoria e Auto-Fix
+        id: autonomous_qa
+        shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          set -o pipefail
+          MAX_ATTEMPTS=5
+          PASSED=false
+          FIXED=false
+
+          for i in $(seq 1 $MAX_ATTEMPTS); do
+            echo "=========================================="
+            echo "🔄 Tentativa $i de $MAX_ATTEMPTS - Rodando QA e Auditor..."
+            echo "=========================================="
+            rm -f qa-error.log test-output.log
+
+            if npm run test:all 2>&1 | tee test-output.log; then
+              echo "🎉 Todos os testes passaram na tentativa $i!"
+              PASSED=true
+              break
+            fi
+
+            echo "❌ Falha detectada na tentativa $i."
+
+            if [ -f qa-error.log ]; then
+              printf "\n--- LOG COMPLETO DO TERMINAL ---\n" >> qa-error.log
+              cat test-output.log >> qa-error.log
+            else
+              cp test-output.log qa-error.log
+            fi
+
+            if [ "$i" -eq "$MAX_ATTEMPTS" ]; then
+              echo "⛔ Limite de $MAX_ATTEMPTS tentativas atingido sem sucesso."
+              break
+            fi
+
+            if [ "${{ github.event_name }}" = "pull_request" ]; then
+              echo "ℹ️ Evento de Pull Request: encerrando sem auto-fix."
+              break
+            fi
+
+            echo "🛠️ Acionando Agente Corretor (Gemini Auto-Fix)..."
+            if node agents/auto_fixer.mjs; then
+              FIXED=true
+            else
+              echo "❌ Agente Corretor falhou na tentativa $i."
+              break
+            fi
+          done
+
+          echo "passed=$PASSED" >> "$GITHUB_OUTPUT"
+          echo "fixed=$FIXED" >> "$GITHUB_OUTPUT"
+
+          if [ "$PASSED" != "true" ]; then
+            exit 1
+          fi
 
       - name: Salvar prints da execução
         if: always()
@@ -40,20 +94,16 @@ jobs:
           name: prints-qa-celular
           path: screenshots/
 
-      - name: Rodar Agente Corretor (Gemini Auto-Fix)
-        id: fixer
-        if: failure() && github.event_name != 'pull_request'
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: node agents/auto_fixer.mjs
-
-      - name: Abrir Pull Request com a correcao
-        if: failure() && steps.fixer.outcome == 'success' && github.event_name != 'pull_request'
-        uses: peter-evans/create-pull-request@v6
-        with:
-          commit-message: "fix: correcao automatica pelo Agente QA (Gemini)"
-          branch: "autofix/qa-browser"
-          title: "Auto-Fix: Correcao sugerida pelo Agente de QA"
-          body: "O agente de QA detectou uma falha no BrasManager e o Agente Corretor (Gemini) aplicou uma correcao automatica em `brasmanager_online.html`."
-          add-paths: "brasmanager_online.html"
-          delete-branch: true
+      - name: Salvar correção validada direto na main
+        if: steps.autonomous_qa.outputs.passed == 'true' && steps.autonomous_qa.outputs.fixed == 'true' && github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add brasmanager_online.html
+          if ! git diff --cached --quiet; then
+            git commit -m "fix: correcao autonoma validada pelo QA [skip ci]"
+            git push origin HEAD:main
+            echo "✅ Correção 100% testada salva direto na main!"
+          else
+            echo "ℹ️ Nenhuma alteração pendente em brasmanager_online.html."
+          fi
