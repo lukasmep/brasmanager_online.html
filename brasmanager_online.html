@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>BrasManager Online — Série A &amp; B 2026</title>
+<title>BrasManager Online — Brasil &amp; Argentina 2026</title>
 <style>
   :root{
     --bg:#081222;--bg2:#0e1d36;--card:#132544;--card2:#193058;--line:#264270;
@@ -14,6 +14,7 @@
   html,body{margin:0;padding:0;height:100%;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:hidden}
   #app{display:flex;flex-direction:column;height:100dvh;max-width:560px;margin:0 auto;background:linear-gradient(180deg,#0b1930 0%,#07101f 100%);border-left:1px solid #16294a;border-right:1px solid #16294a}
   header{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;background:var(--nav);border-bottom:1px solid var(--line);flex-shrink:0}
+  header.hidden, nav.hidden{display:none}
   .brand{display:flex;align-items:center;gap:8px;min-width:0}
   .brand-badge{background:var(--acc);color:#04130a;font-weight:900;font-size:12px;padding:4px 7px;border-radius:7px}
   .brand-title{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -23,6 +24,49 @@
   .pill.gold{color:var(--gold);border-color:#6b5718}
   .pill.ok{color:#86efac;border-color:#166534}
   main{flex:1;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;padding:10px 12px 18px}
+  main.setup-mode{padding:0;background:linear-gradient(180deg,#0b2545 0%,#143866 48%,#0a1e38 100%)}
+
+  /* === TELAS INICIAIS ESTILO BRASFOOT === */
+  .bf-setup{min-height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:14px 14px 18px;gap:14px}
+  .bf-panel{background:linear-gradient(180deg,rgba(15,43,78,.92) 0%,rgba(23,59,102,.88) 100%);border:1px solid rgba(114,162,219,.28);border-radius:10px;padding:14px 14px 10px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .bf-setup-title{text-align:center;font-size:16px;font-weight:700;color:#fff;margin:0 0 12px;letter-spacing:.2px}
+  .bf-setup-title.gold{color:#e6e18f;font-size:17px;margin:4px 0 16px}
+  .bf-league-row{display:flex;align-items:center;justify-content:space-between;padding:11px 6px;border-bottom:1px solid rgba(255,255,255,.1);cursor:pointer;user-select:none}
+  .bf-league-row:last-child{border-bottom:none}
+  .bf-league-left{display:flex;align-items:center;gap:14px}
+  .bf-flag{font-size:26px;line-height:1;width:30px;text-align:center}
+  .bf-league-name{font-size:20px;font-weight:500;color:#c9d8ec;transition:color .15s}
+  .bf-league-row.checked .bf-league-name{color:#ffffff;font-weight:700}
+  .bf-league-right{display:flex;align-items:center;gap:14px}
+  .bf-league-count{font-size:14px;color:#b6cbe4;font-weight:500}
+  .bf-league-row.checked .bf-league-count{color:#ffffff;font-weight:700}
+  .bf-check{width:30px;height:30px;border-radius:5px;border:2px solid #6b88ab;background:rgba(9,24,46,.55);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .15s}
+  .bf-check.checked{border-color:#93b4d9;background:rgba(16,42,74,.9)}
+  .bf-check-mark{display:none;color:#84cc16;font-size:20px;font-weight:900;line-height:1}
+  .bf-check.checked .bf-check-mark{display:block}
+  .bf-check.sm{width:26px;height:26px}
+  .bf-check.sm .bf-check-mark{font-size:17px}
+
+  .bf-section-lbl{color:#e6e18f;font-size:16px;font-weight:600;margin:0 0 12px}
+  .bf-opts-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 10px}
+  .bf-opt{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:14px;color:#e6eef8;user-select:none;line-height:1.2}
+  .bf-radio{width:28px;height:28px;border-radius:50%;border:2px solid #6b88ab;background:rgba(9,24,46,.6);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .bf-radio-dot{width:12px;height:12px;border-radius:50%;background:#84cc16;display:none;box-shadow:0 0 8px rgba(132,204,22,.7)}
+  .bf-radio.checked .bf-radio-dot{display:block}
+
+  .bf-big-btn{width:100%;padding:15px 16px;border-radius:10px;border:1px solid rgba(134,173,218,.45);background:linear-gradient(180deg,#08192e 0%,#030b16 100%);color:#fff;font-size:20px;font-weight:600;cursor:pointer;letter-spacing:.3px;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+  .bf-big-btn:active{transform:scale(.99);background:#0c2442}
+  .bf-back-btn{background:none;border:none;color:#9cc0e8;font-size:13px;font-weight:700;cursor:pointer;padding:4px 0;display:inline-flex;align-items:center;gap:4px}
+
+  .bf-select-box{position:relative;margin-bottom:10px}
+  .bf-select{width:100%;appearance:none;-webkit-appearance:none;background:linear-gradient(180deg,#0a1d35 0%,#071426 100%);color:#fff;border:1px solid rgba(93,134,184,.35);border-radius:6px;padding:16px 38px 16px 18px;font-size:17px;font-weight:500;cursor:pointer}
+  .bf-select:disabled{opacity:.5;cursor:not-allowed}
+  .bf-select-arrow{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#cbd5e1;font-size:11px}
+  .bf-field-lbl{display:block;color:#e6e18f;font-size:15px;font-weight:600;margin:16px 0 8px}
+  .bf-input-white{width:100%;background:#ffffff;color:#0f172a;border:2px solid #94a3b8;border-radius:4px;padding:12px 12px;font-size:16px;font-weight:600;outline:none}
+  .bf-input-white:focus{border-color:var(--gold)}
+  .bf-rand-row{display:flex;align-items:center;gap:12px;margin:22px 0 18px;cursor:pointer;font-size:16px;color:#e2ecf8;user-select:none}
+
   .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px;margin-bottom:10px}
   .card-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
   .card-title{font-size:13px;font-weight:800;letter-spacing:.2px}
@@ -83,10 +127,6 @@
   .bf-match{display:grid;grid-template-columns:1fr 56px 1fr;gap:6px;align-items:center;padding:4px 6px;border-radius:6px;font-size:11px;cursor:pointer}
   .bf-match:hover,.bf-match.active{background:rgba(245,200,75,.14);outline:1px solid rgba(245,200,75,.45)}
   .bf-score{text-align:center;font-weight:900;background:#071122;border-radius:5px;padding:2px 0;color:#fff}
-  .bf-cols{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
-  .bf-team-hdr{padding:5px 7px;font-weight:900;font-size:12px;border-radius:6px;display:flex;justify-content:space-between}
-  .bf-line{display:flex;align-items:center;justify-content:between;gap:4px;font-size:10px;padding:3px 4px;border-bottom:1px solid rgba(255,255,255,.06)}
-  .bf-line.sub{padding-left:12px;color:#cbd5e1}
 
   .modal-bg{position:fixed;inset:0;background:rgba(2,6,14,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:60}
   .modal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:100%;max-width:460px;max-height:86dvh;overflow-y:auto}
@@ -107,7 +147,7 @@
 <script>
 (function(){
   'use strict';
-  const SAVE_KEY = 'brasmanager_save_v1';
+  const SAVE_KEY = 'brasmanager_save_v2';
   const POS_ORDER = { GOL:0, ZAG:1, LAT:2, MEI:3, ATA:4 };
   const POS_SHORT = { GOL:'G', ZAG:'Z', LAT:'L', MEI:'M', ATA:'A' };
   const TRAITS = ['Finalização','Passe Curto','Visão de Jogo','Desarme','Velocidade','Bola Parada','Frieza','Impulsão','Resistência','Liderança'];
@@ -139,7 +179,22 @@
     ]
   };
 
-  const SERIE_A = [
+  const LEAGUES_META = {
+    BR: { code:'BR', name:'Brasil', flag:'🇧🇷', count:40 },
+    AR: { code:'AR', name:'Argentina', flag:'🇦🇷', count:40 }
+  };
+
+  const NATIONALITIES = [
+    { code:'BR', name:'Brasil', flag:'🇧🇷' },
+    { code:'AR', name:'Argentina', flag:'🇦🇷' },
+    { code:'PT', name:'Portugal', flag:'🇵🇹' },
+    { code:'UY', name:'Uruguai', flag:'🇺🇾' },
+    { code:'ES', name:'Espanha', flag:'🇪🇸' },
+    { code:'IT', name:'Itália', flag:'🇮🇹' }
+  ];
+
+  // === BRASIL — SÉRIE A (20 CLUBES) ===
+  const BR_SERIE_A = [
     ['Flamengo','FLA','#c81e1e','#111827',['Rossi','Varela','Léo Ortiz','Léo Pereira','Ayrton Lucas','Pulgar','Saúl','Arrascaeta','Samuel Lino','Luiz Araújo','Pedro'],['Matheus Cunha','Danilo','Viña','Allan','De la Cruz','Bruno Henrique','Plata']],
     ['Palmeiras','PAL','#15803d','#ffffff',['Carlos Miguel','Khellven','Gustavo Gómez','Murilo','Piquerez','Aníbal Moreno','Andreas Pereira','Raphael Veiga','Jhon Arias','Flaco López','Vitor Roque'],['Lomba','Barboza','Giay','Lucas Evangelista','Maurício','Felipe Anderson','Luighi']],
     ['Cruzeiro','CRU','#1d4ed8','#ffffff',['Cássio','William','Fabrício Bruno','Lucas Villalba','Kaiki','Lucas Romero','Gerson','Matheus Pereira','Gabriel Pec','Wanderson','Kaio Jorge'],['Léo Aragão','Fagner','Jonathan Jesus','Christian','Eduardo','Marquinhos','Bolasie']],
@@ -162,7 +217,8 @@
     ['Chapecoense','CHA','#15803d','#ffffff',['Léo Vieira','Marcelinho','Bruno Leonardo','Eduardo Doma','Kelvi','Foguinho','Rafael Carvalheira','Giovanni Augusto','Marcinho','Mário Sérgio','Perotti'],['Cavichioli','Maílton','Habraão','Tárik','Thomás','Wallison','Ênio']]
   ];
 
-  const SERIE_B = [
+  // === BRASIL — SÉRIE B (20 CLUBES) ===
+  const BR_SERIE_B = [
     ['Novorizontino','NOV','#facc15','#111827',['Jordi','Rodrigo Soares','Rafael Donato','Patrick','Reverson','Geovane','Eduardo','Marlon','Waguininho','Rodolfo','Neto Pessoa'],['Airton','Luisão','Léo Tocantins','Rômulo','Bruno Silva','Fabrício Daniel','Jenison']],
     ['Juventude','JUV','#16a34a','#ffffff',['Gabriel','João Lucas','Zé Marcos','Rodrigo Sam','Alan Ruschel','Jadson','Caíque','Nenê','Lucas Barbosa','Erick Farias','Gilberto'],['Gustavo','Ewerthon','Abner','Luis Oyama','Mandaca','Marcelinho','Rildo']],
     ['Fortaleza','FOR','#1d4ed8','#dc2626',['João Ricardo','Tinga','Britez','Titi','Bruno Pacheco','Zé Welison','Hércules','Pochettino','Moisés','Yago Pikachu','Lucero'],['Santos','Mancuso','Kuscevic','Pedro Augusto','Calebe','Marinho','Breno Lopes']],
@@ -177,22 +233,79 @@
     ['Cuiabá','CUI','#15803d','#facc15',['Walter','Matheus Alexandre','Marllon','Alan Empereur','Ramon','Denilson','Fernando Sobral','Lucas Fernandes','Clayson','Jonathan Cafú','Isidro Pitta'],['Mateus Pasinato','Railan','Bruno Alves','Filipe Augusto','André Luís','Derik Lacerda','Elton']],
     ['Avaí','AVA','#2563eb','#ffffff',['César Augusto','Marcos Vinícius','Gustavo Vilar','Jonathan Costa','Mário Sérgio','Zé Ricardo','Pedro Castro','Giovanni','Pedrinho','Hyoran','Gabriel Poveda'],['Otávio','Igor','Tiago Pagnussat','Judson','Andrey','Maurício Garcez','Vagner Love']],
     ['Operário-PR','OPE','#e2e8f0','#111827',['Rafael Santos','Thales Oleques','Willian Machado','Joseph','Gabriel Feliciano','Índio','Jacy','Boschilia','Rodrigo Rodrigues','Vinícius Mingotti','Ronaldo'],['Gabriel','Pacheco','Fagner','Neto Paraíba','Maxwell','Felipe Augusto','Daniel Lima']],
-    ['Botafogo-SP','BSP','#dc2626','#111827',['João Carlos','Wallison','Bernardo Schappo','Ericson','Jean Victor','Pedro Bicalho','Gustavo Bochecha','Douglas Baggio','Alexandre Jesus','Toró','Leandro Pereira'],['Michael','Carlos','Matheus Costa','Jonata','Fillipe Soutto','Robinho','César']]
-  ];
-
-  const EXTRA_B = [
+    ['Botafogo-SP','BSP','#dc2626','#111827',['João Carlos','Wallison','Bernardo Schappo','Ericson','Jean Victor','Pedro Bicalho','Gustavo Bochecha','Douglas Baggio','Alexandre Jesus','Toró','Leandro Pereira'],['Michael','Carlos','Matheus Costa','Jonata','Fillipe Soutto','Robinho','César']],
     ['Amazonas','AMA','#f59e0b','#111827',['Marcão','Ezequiel','Miranda','Alvariño','Fabiano','Jorge Jiménez','Judá','Rafael Tavares','Matheus Serafim','William Barbio','Sassá'],['Eduardo','Patric','Diogo Silva','Jiménez','Ênio','Jô','Igor Bolt']],
-    ['Paysandu','PAY','#0284c7','#f8fafc',['Diogo Silva','Bryan Borges','Wellington Carvalho','Lucas Maia','Eltinho','João Vieira','Netinho','Robinho','Vincius Leite','Nicolas','Esli Garcia'],['Matheus Nogueira','Edílson','Vanderson','Netinho','Val Soares','Paulista','Biel']],
-    ['Paraná','PAR','#1d4ed8','#ffffff',['Thiago Rodrigues','Neto Baiano','Fabricio','Luiz Otávio','Guilherme Santos','Gabriel Pires','Igor','Marcelo','Lucas','Gustavo','Renatinho'],['Alisson','Diego','Marquinhos','Renan','Paulo','Leo','Bruno']],
+    ['Paysandu','PAY','#0284c7','#f8fafc',['Diogo Silva','Bryan Borges','Wellington Carvalho','Lucas Maia','Eltinho','João Vieira','Netinho','Robinho','Vinícius Leite','Nicolas','Esli Garcia'],['Matheus Nogueira','Edílson','Vanderson','Netinho','Val Soares','Paulista','Biel']],
+    ['Paraná','PAR','#1d4ed8','#ffffff',['Thiago Rodrigues','Neto Baiano','Fabrício','Luiz Otávio','Guilherme Santos','Gabriel Pires','Igor','Marcelo','Lucas','Gustavo','Renatinho'],['Alisson','Diego','Marquinhos','Renan','Paulo','Leo','Bruno']],
     ['Ferroviária','FER','#a855f7','#ffffff',['Saulo','Danilo Belão','Jackson','Ronaldo Alves','César Morais','Pablo','Marquinhos','Rafael Guedes','Thayllon','Vitor Barreto','Carlão'],['Renan','Luiz Gustavo','Eduardo','Gabriel','Matheus','Guilherme','Thomaz']],
     ['Náutico','NAU','#dc2626','#ffffff',['Bruno','Arnaldo','Odivan','Gilberto','Diego Matos','Marco Antônio','Jean Mangabeira','Souza','Cléo Silva','Paulo Sérgio','Kayon'],['Vagner','Danilo Belão','Felipe Ângelo','Nathan','Evandro','Jael','Tagino']]
   ];
-  EXTRA_B.forEach(t => SERIE_B.push(t));
+
+  // === ARGENTINA — 1ª DIVISÃO (20 CLUBES) ===
+  const AR_SERIE_A = [
+    ['River Plate','RIV','#f8fafc','#dc2626',['Armani','Bustos','Pezzella','Paulo Díaz','Acuña','Villagra','Simón','Mastantuono','Meza','Colidio','Borja'],['Ledesma','González Pírez','Enzo Díaz','Kranevitter','Lanzini','Echeverri','Solari']],
+    ['Boca Juniors','BOC','#1e3a8a','#facc15',['Brey','Advíncula','Lema','Rojo','Blanco','Miramón','Belmonte','Zenón','Palacios','Merentiel','Cavani'],['Romero','Figal','Saracchi','Pol Fernández','Medina','Zeballos','Giménez']],
+    ['Racing Club','RAC','#38bdf8','#ffffff',['Arias','Martirena','Di Cesare','García Basso','Rojas','Sosa','Nardoni','Almendra','Quintero','Salas','Maravilla Martínez'],['Cambeses','Colombo','Mura','Zuculini','Baltasar Rodríguez','Roger Martínez','Carbonero']],
+    ['Independiente','IND','#dc2626','#ffffff',['Rey','Vera','Lomónaco','Laso','Sporle','Marcone','Loyola','Mancuello','Montiel','Ávalos','Hidalgo'],['Segovia','Fedórko','Pérez','Tata Martínez','Millán','Tarzia','Maestro Puch']],
+    ['San Lorenzo','SLO','#1d4ed8','#dc2626',['Altamirano','Tripichio','Romaña','Campi','Braida','Irala','Remedi','Muniain','Cerutti','Leguizamón','Vombergar'],['Gómez','Luján','Báez','Sosa','Bustos','Cuello','Reali']],
+    ['Vélez Sarsfield','VEL','#f8fafc','#1d4ed8',['Marchiori','Joaquín García','Mammana','Valentín Gómez','Elías Gómez','Ordóñez','Bouzat','Aquino','Pizzini','Thiago Fernández','Braian Romero'],['Garzón','Pernicone','Cavanagh','Jalil Elías','Montoro','Carrizo','Santos']],
+    ['Estudiantes','EST','#dc2626','#ffffff',['Mansilla','Meza','Boselli','Luciano Lollo','Benedetti','Ascacíbar','Enzo Pérez','José Sosa','Tiago Palacios','Cetré','Carrillo'],['Iacovich','Fernández','Arzamendia','Neves','Manyoma','Piatti','Giménez']],
+    ['Talleres','TAL','#1e3a8a','#ffffff',['Guido Herrera','Benavídez','Catalán','Portillo','Navarro','Ortegoza','Portilla','Rubén Botta','Matías Galarza','Girotti','Tarragona'],['Morales','Suárez','Riveros','Galarza Fonda','Esquivel','Depietri','Barticiotto']],
+    ['Rosario Central','ROS','#facc15','#1e3a8a',['Broun','Coronel','Mallo','Quintana','Sández','Ibarra','Mauricio Martínez','Malcorra','Campaz','Lovera','Copetti'],['Werner','Komar','Giménez','Gómez','O\'Connor','Duarte','Marco Ruben']],
+    ['Newell\'s Old Boys','NOB','#dc2626','#111827',['Macagno','Méndez','Velázquez','Salcedo','Martino','Fernández Cedrés','Banega','Silvetti','Francisco González','Colo Ramírez','Juanchón García'],['Hoyos','Caldera','Vangioni','Miljevic','Cardozo','Besozzi','Chiaverano']],
+    ['Huracán','HUR','#f8fafc','#dc2626',['Galíndez','Souto','Pereyra','Tobio','Ibáñez','Echeverría','Alarcón','Fattori','Mazzantti','Cabral','Wanchope Ábila'],['Meza','Carrizo','Benítez','Soñora','Fértoli','Ramírez','Watson']],
+    ['Lanús','LAN','#7f1d1d','#ffffff',['Losada','Cáceres','Izquierdoz','Luciatti','Soler','Loaiza','Peña Biafore','Marcelino Moreno','Carrera','Walter Bou','Aquino'],['Aguerre','Muñoz','Morgantini','Domínguez','Boggio','Salvio','Torres']],
+    ['Defensa y Justicia','DYJ','#facc15','#15803d',['Bologna','Rubio','Ramos Mingo','Aguilera','Soto','Gutiérrez','Kevin Pérez','Molinas','Alanís','Osorio','Miritello'],['Fiermarín','Cannavo','Ferreira','López','Palavecino','Schamine','Bogarín']],
+    ['Argentinos Juniors','ARG','#dc2626','#ffffff',['Diego Rodríguez','Santamaría','Galván','Francisco Álvarez','Vega','Fattori','Lescano','Oroz','José Herrera','Maxi Romero','Gastón Verón'],['Siri','Meza','Prieto','Gamarra','Cardozo','Batallini','Perelló']],
+    ['Belgrano','BEL','#38bdf8','#0f172a',['Espínola','Compagnucci','Rébola','Troilo','Delgado','Rolón','Quignón','Metilli','Juan Velázquez','Uvita Fernández','Franco Jara'],['Chicco','Meriano','Ibáñez','Longo','Reyna','González Metilli','Chavarría']],
+    ['Godoy Cruz','GOD','#1d4ed8','#ffffff',['Petroli','Arce','Barrios','Rasmussen','Pereyra','Poggi','Leyes','Indio Fernández','Altamira','Pino','Barrea'],['Ramírez','Mendoza','Morán','Abrego','Andino','Cejas','Salomón Rodríguez']],
+    ['Tigre','TIG','#1d4ed8','#dc2626',['Zenobio','Ortega','Nardelli','Paz','Banegas','Cardozo','Garay','Maroni','Armoa','Monzón','Contín'],['Sosa','Arias','Marchese','Scipioni','Galván','Ferlazzo','Protti']],
+    ['Platense','PLA','#78350f','#ffffff',['Cozzani','Saborido','Ignacio Vázquez','Suso','Marcich','Picco','Fernando Juárez','Mainero','Taborda','Ronaldo Martínez','Pellegrino'],['Desábato','Pignani','Schelotto','Villalba','Ocampo','Lotti','Minerva']],
+    ['Banfield','BAN','#15803d','#ffffff',['Sanguinetti','Bonifacio','Maldonado','Aranda','De Ritis','Núñez','Cañete','Ignacio Rodríguez','Damián Díaz','Sepúlveda','Bisanz'],['Vila','Maciel','Insúa','Soraire','Galván','Garro','Roldán']],
+    ['Unión','UNI','#dc2626','#ffffff',['Cardozo','Vargas','Paz','Pardo','Corvalán','Bruno Pittón','Mosqueira','Simón Rivero','Gamba','Balboa','Nicolás Morales'],['Campisi','Torrén','Del Blanco','Roldán','Mauro Pittón','Orsini','Dómina']]
+  ];
+
+  // === ARGENTINA — 2ª DIVISÃO (20 CLUBES) ===
+  const AR_SERIE_B = [
+    ['Colón','COL','#dc2626','#111827',['Vicentini','Herrera','Lopes','Goltz','Castet','Talpone','Prediger','Bernardi','Jourdan','Toledo','Guille'],['Giménez','Henríquez','Fernández','Vega','Lago','Delgadillo','Rossi']],
+    ['San Martín (T)','SMT','#dc2626','#ffffff',['Sand','Bettini','Orellana','Dattola','Diarte','Abregú','Cuevas','Matías García','Fedele','Arias','Pino'],['Carrizo','Peñalba','Banegas','Hernández','Rodríguez','Klusener','Molinas']],
+    ['Gimnasia (M)','GYM','#e2e8f0','#111827',['Tagliamonte','Nadalín','Mondino','Padilla','Recalde','Antonini','Fermín','Romano','Puch','Silba','Ciccolini'],['Petruchi','Gutiérrez','Cortez','Solís','Rinaldi','Spósito','Castro']],
+    ['Quilmes','QUI','#f8fafc','#1e3a8a',['Glellel','Adín','Ferreira','Alfonso','Ayrton Sánchez','Ramírez','Stecaldo','Allende','Batista','González','Parisi'],['Gagliardo','Moya','Tévez','Luna','Borda','Puga','Giménez']],
+    ['Ferro Carril Oeste','FCO','#15803d','#ffffff',['Monetti','Murillo','Boo','Arena','Rodríguez','Mussis','Gómez','Mosca','Retamar','Levato','Blanco'],['Saracho','Grana','Gómez','Fernández','Campos','Díaz','García']],
+    ['Chacarita Juniors','CHJ','#dc2626','#111827',['Losas','González','Onraita','Watson','Chávez','Perdomo','Meléndez','Pisano','Brandán','Salinas','Cocimano'],['Arzamendia','Álvarez','Bellone','Domínguez','Jara','Lozano','Vargas']],
+    ['Atlanta','ATN','#facc15','#1e3a8a',['Sánchez','Silva','Evangelista','Rojas','Mosca','Requena','Previtali','Bodencer','Bisanz','Cañete','Ríos'],['Galván','Gissi','Flores','Dramisino','Marinucci','Costantino','Medina']],
+    ['Nueva Chicago','NCH','#15803d','#111827',['Ferrero','Martínez','Callegari','Rossi','Arroyo','Vega','Amarfil','Castro','Maggi','Cardozo','Paz'],['Monllor','Mendoza','Vespa','Bottari','Ortiz','Rodríguez','Naya']],
+    ['Almirante Brown','ABR','#facc15','#111827',['Martínez','Miño','Quiroz','Errecalde','Ochoa','Iglesias','Vázquez','Pires','Almada','Vera','Díaz'],['Ramiro','Flores','Ibáñez','Gauna','Escudero','Guzmán','Pombo']],
+    ['San Telmo','STE','#38bdf8','#facc15',['Bustos','Vallejos','Lamosa','Pollacchi','Ayala','Ramírez','Fernández','Tisera','Barreto','Diellos','González'],['Finocchietto','Ledesma','Maidana','Cosi','Yangali','Salerno','Larthirigoyen']],
+    ['Def. de Belgrano','DBE','#dc2626','#111827',['Pietrobono','Mendoza','Massaccesi','De Tomasso','Sánchez','Gutiérrez','Benítez','Aguirre','Salto','Sayago','Pereyra'],['Medina','Pérez','Fabián','Chávez','Gómez','Nader','Moyano']],
+    ['All Boys','ALL','#f8fafc','#111827',['Mitre','Grana','Pardo','Ferrari','Bovone','Passaglia','Melo','Calone','Assennato','Toloza','Ibáñez'],['Ríos','Coronel','Tabares','Gallucci','Patrone','Cáceres','Salas']],
+    ['Gimnasia (J)','GYJ','#38bdf8','#ffffff',['Bigo','López','Cosaro','Dematei','Endrizzi','Soria','Molina','Juárez','Palavecino','Albertengo','Mendoza'],['Álvarez','Rizzi','Osores','Chiozza','Camacho','Pulga Rodríguez','Peralta']],
+    ['Patronato','PAT','#dc2626','#111827',['Salvá','Asís','Burdisso','Bellatti','Martínez','Turraca','Barinaga','Pereyra','Bonansea','Dening','Coronel'],['Chaves','Díaz','Ghiringhelli','Vázquez','Maciel','Valencia','Sosa']],
+    ['Arsenal','ARS','#38bdf8','#dc2626',['Maslovski','Purita','Balthazar','Cabrera','Vivas','Domingo','Lucero','Trombini','Sabbag','Ortiz','Frascone'],['Sultani','Sosa','Álvarez','Serrano','Segovia','Vega','Mendoza']],
+    ['Temperley','TEM','#38bdf8','#ffffff',['Rago','Sosa','Scolari','Segovia','Souto','Ibáñez','Richarte','Baldunciel','Nieto','Arturia','Ayala'],['Urquiza','Aguirre','Mazza','Da Campo','Frías','López','Krüger']],
+    ['Deportivo Morón','MOR','#f8fafc','#dc2626',['Rojas','Arciero','Machuca','Gómez','Henry','Úbeda','Olivares','González','Berterame','Rescaldani','Castro'],['Galván','Bracamonte','Lazarte','Vitale','Sala','Romero','Cáceres']],
+    ['Agropecuario','AGR','#dc2626','#15803d',['Otarola','Montero','Leys','Ledesma','Ramos','Rivero','Lemos','Navarro','Marcioni','Gagliardi','Bieler'],['Salort','Barrios','Sánchez','Moreno','Melo','Ruiz','Cucchi']],
+    ['Estudiantes (RC)','ERC','#38bdf8','#ffffff',['Barlasina','Maffini','Arturia','Marcich','Abraham','Romero','Cabrera','Valiente','Reynaga','Gissi','Pons'],['Strumia','Ojeda','Cainelli','Blanco','Galván','Villalba','Silba']],
+    ['Racing (Cba)','RCO','#38bdf8','#ffffff',['Mattalía','Chamorro','Olivera','Ferrero','Fernández','Oyola','Rostagno','Pardo','Nasta','Sánchez','Marfort'],['Rodríguez','Gómez','Ghiggia','Olinick','Díaz','Vignolo','Ledesma']]
+  ];
 
   let G = {
     screen: 'setup_leagues',
+    setupDone: false,
+    selectedLeagues: { BR: true, AR: false },
+    disputeSystem: 'pais',
+    options: { estaduais: true, selecoes: true, internacionais: true, copa2026: false },
+    managerName: '',
+    managerNationality: 'BR',
+    randomTeam: false,
+    setupCountry: 'BR',
+    setupDivision: 'A',
+    setupTeamId: null,
     subTab: 'tabela',
+    tableCountry: 'BR',
+    tableSerie: 'A',
     userTeamId: null,
+    userCountry: 'BR',
     userSerie: 'A',
     season: 2026,
     round: 1,
@@ -201,23 +314,23 @@
     matchData: null,
     tacticsTab: 'elenco',
     selectedPlayerId: null,
-    dragPlayerId: null,
-    currentMatchIndex: 0,
     postMatchData: null,
     teams: []
   };
 
   function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
-  function shuffle(arr) { return arr.sort(() => Math.random() - 0.5); }
+  function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
 
   function initGameData() {
     let id = 1;
-    let buildList = (list, serie) => {
+    let buildList = (list, country, serie) => {
       return list.map(item => {
         let [name, short, c1, c2, starters, subs] = item;
+        let baseMin = serie === 'A' ? 68 : 60;
+        let baseMax = serie === 'A' ? 83 : 74;
         let createPlayer = (pName, pos, isStarter) => {
-          let ovr = rand(65, 82);
-          if (isStarter && ovr < 70) ovr = rand(70, 84);
+          let ovr = rand(baseMin, baseMax);
+          if (isStarter && ovr < baseMin + 3) ovr = rand(baseMin + 3, baseMax + 1);
           return {
             id: id++,
             name: pName,
@@ -227,7 +340,7 @@
             morale: rand(75, 95),
             fatigue: rand(0, 15),
             val: ovr * 75000,
-            traits: shuffle([...TRAITS]).slice(0, 2),
+            traits: shuffle(TRAITS).slice(0, 2),
             personality: PERSONALITIES[rand(0, PERSONALITIES.length - 1)],
             goals: 0,
             yellows: 0,
@@ -244,9 +357,8 @@
           let p = posList[idx % posList.length];
           players.push(createPlayer(pName, p, false));
         });
-
-        while(players.length < 18) {
-          players.push(createPlayer('Cria ' + players.length, 'MEI', false));
+        while (players.length < 18) {
+          players.push(createPlayer('Base ' + players.length, 'MEI', false));
         }
 
         let startersIds = [];
@@ -269,6 +381,7 @@
           short: short,
           c1: c1,
           c2: c2,
+          country: country,
           serie: serie,
           pts: 0, pj: 0, vit: 0, e: 0, der: 0, gp: 0, gc: 0,
           players: players,
@@ -278,44 +391,30 @@
       });
     };
 
-    G.teams = [...buildList(SERIE_A, 'A'), ...buildList(SERIE_B, 'B')];
+    G.teams = [
+      ...buildList(BR_SERIE_A, 'BR', 'A'),
+      ...buildList(BR_SERIE_B, 'BR', 'B'),
+      ...buildList(AR_SERIE_A, 'AR', 'A'),
+      ...buildList(AR_SERIE_B, 'AR', 'B')
+    ];
   }
 
   function saveGame() {
     try {
-      // Converte G em JSON garantindo que não existam NaNs
       const sanitize = (obj) => {
-        if (typeof obj === 'number') {
-          return isNaN(obj) ? 0 : obj;
-        }
-        if (Array.isArray(obj)) {
-          return obj.map(sanitize);
-        }
+        if (typeof obj === 'number') return isNaN(obj) ? 0 : obj;
+        if (Array.isArray(obj)) return obj.map(sanitize);
         if (obj !== null && typeof obj === 'object') {
           let newObj = {};
-          for (let key in obj) {
-            newObj[key] = sanitize(obj[key]);
-          }
+          for (let key in obj) newObj[key] = sanitize(obj[key]);
           return newObj;
         }
         return obj;
       };
-
       const cleanG = sanitize(G);
-      // Constrói o objeto estruturado { clubs: { ... } } para atender rigorosamente ao requisito
       let clubsObj = {};
-      if (cleanG.teams) {
-        cleanG.teams.forEach(t => {
-          clubsObj[t.id] = t;
-        });
-      }
-      
-      const payload = {
-        ...cleanG,
-        clubs: clubsObj
-      };
-
-      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      if (cleanG.teams) cleanG.teams.forEach(t => { clubsObj[t.id] = t; });
+      localStorage.setItem(SAVE_KEY, JSON.stringify({ ...cleanG, clubs: clubsObj }));
     } catch(e){}
   }
 
@@ -324,27 +423,23 @@
       let data = localStorage.getItem(SAVE_KEY);
       if (data) {
         let parsed = JSON.parse(data);
-        if (parsed.teams && parsed.teams.length > 0) {
-          G = parsed;
+        if (parsed && parsed.setupDone && parsed.teams && parsed.teams.length > 0 && parsed.userTeamId) {
+          G = { ...G, ...parsed };
           return true;
-        }
-        if (parsed.clubs) {
-          G = parsed;
-          G.teams = Object.values(parsed.clubs);
-          if (G.teams.length > 0) return true;
         }
       }
     } catch(e){}
     return false;
   }
 
-  function generateFixtures(serie) {
-    let serieTeams = G.teams.filter(t => t.serie === serie).map(t => t.id);
+  let schedules = {};
+  function generateFixtures(country, serie) {
+    let serieTeams = G.teams.filter(t => t.country === country && t.serie === serie).map(t => t.id);
+    if (serieTeams.length < 2) return [];
     let fixtures = [];
     let n = serieTeams.length;
     let teamsCopy = [...serieTeams];
-    
-    let half = n / 2;
+    let half = Math.floor(n / 2);
     let turno = [];
     for (let r = 0; r < n - 1; r++) {
       let roundMatches = [];
@@ -358,23 +453,26 @@
       let last = teamsCopy.pop();
       teamsCopy.splice(1, 0, last);
     }
-
-    for (let r = 0; r < turno.length; r++) {
-      fixtures.push({ round: r + 1, matches: turno[r] });
-    }
-    for (let r = 0; r < turno.length; r++) {
-      let returnMatches = turno[r].map(m => [m[1], m[0]]);
-      fixtures.push({ round: turno.length + r + 1, matches: returnMatches });
-    }
+    for (let r = 0; r < turno.length; r++) fixtures.push({ round: r + 1, matches: turno[r] });
+    for (let r = 0; r < turno.length; r++) fixtures.push({ round: turno.length + r + 1, matches: turno[r].map(m => [m[1], m[0]]) });
     return fixtures;
   }
 
-  let scheduleA = [];
-  let scheduleB = [];
-
   function initSchedules() {
-    scheduleA = generateFixtures('A');
-    scheduleB = generateFixtures('B');
+    schedules = {
+      'BR_A': generateFixtures('BR', 'A'),
+      'BR_B': generateFixtures('BR', 'B'),
+      'AR_A': generateFixtures('AR', 'A'),
+      'AR_B': generateFixtures('AR', 'B')
+    };
+  }
+
+  function getSchedule(country, serie) {
+    return schedules[`${country}_${serie}`] || [];
+  }
+
+  function isSetupScreen() {
+    return G.screen === 'setup_leagues' || G.screen === 'setup_team';
   }
 
   function render() {
@@ -385,13 +483,20 @@
 
   function renderHeader() {
     let hdr = document.getElementById('hdr');
+    if (isSetupScreen()) {
+      hdr.className = 'hidden';
+      hdr.innerHTML = '';
+      return;
+    }
+    hdr.className = '';
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     let teamName = userTeam ? userTeam.name : 'Sem Clube';
+    let flag = userTeam && LEAGUES_META[userTeam.country] ? LEAGUES_META[userTeam.country].flag : '';
     hdr.innerHTML = `
       <div class="brand">
-        <div class="brand-badge">${userTeam ? userTeam.short : 'BM'}</div>
+        <div class="brand-badge" style="background:${userTeam?userTeam.c1:'var(--acc)'};color:${userTeam?userTeam.c2:'#04130a'}">${userTeam ? userTeam.short : 'BM'}</div>
         <div>
-          <div class="brand-title">${teamName}</div>
+          <div class="brand-title">${flag} ${teamName}</div>
           <div class="brand-sub">Temporada ${G.season} • Rodada ${G.round}/38</div>
         </div>
       </div>
@@ -404,10 +509,12 @@
 
   function renderNav() {
     let nav = document.getElementById('nav');
-    if (G.screen === 'match' || G.screen === 'postmatch') {
+    if (isSetupScreen() || G.screen === 'match' || G.screen === 'postmatch') {
+      nav.className = 'hidden';
       nav.innerHTML = '';
       return;
     }
+    nav.className = '';
     let items = [
       { id:'home', label:'Painel', ico:'🏠' },
       { id:'tabela', label:'Tabela', ico:'📊' },
@@ -423,72 +530,12 @@
     `).join('');
   }
 
-  window.submitSetupLeagues = function() {
-    let bOk = document.getElementById('chk-brasil') && document.getElementById('chk-brasil').checked;
-    let aOk = document.getElementById('chk-arg') && document.getElementById('chk-arg').checked;
-    if (!bOk && !aOk) {
-      alert('Selecione pelo menos 1 liga marcada!');
-      return;
-    }
-    G.screen = 'setup_team';
-    render();
-  };
-
-  window.initTeamSetupSelects = function() {
-    let selPais = document.getElementById('sel-pais');
-    if (!selPais) return;
-    let bOk = document.getElementById('chk-brasil') ? document.getElementById('chk-brasil').checked : true;
-    let aOk = document.getElementById('chk-arg') ? document.getElementById('chk-arg').checked : false;
-    let html = '';
-    if (bOk) html += '<option value="Brasil">🇧🇷 Brasil</option>';
-    if (aOk) html += '<option value="Argentina">🇦🇷 Argentina</option>';
-    selPais.innerHTML = html;
-    updateDivisionsSelect();
-  };
-
-  window.updateDivisionsSelect = function() {
-    let selDiv = document.getElementById('sel-divisao');
-    if (!selDiv) return;
-    selDiv.innerHTML = '<option value="A">1ª divisão</option><option value="B">2ª divisão</option>';
-    updateTeamsSelect();
-  };
-
-  window.updateTeamsSelect = function() {
-    let selPais = document.getElementById('sel-pais');
-    let selDiv = document.getElementById('sel-divisao');
-    let selTeam = document.getElementById('sel-time');
-    if (!selPais || !selDiv || !selTeam) return;
-    let serie = selDiv.value;
-    let filtered = G.teams.filter(t => t.serie === serie);
-    selTeam.innerHTML = filtered.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
-  };
-
-  window.submitSetupTeam = function() {
-    let selTeam = document.getElementById('sel-time');
-    if (!selTeam || !selTeam.value) {
-      alert('Selecione um time.');
-      return;
-    }
-    G.userTeamId = parseInt(selTeam.value, 10);
-    let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    if (userTeam) {
-      G.userSerie = userTeam.serie;
-    }
-    G.screen = 'home';
-    initSchedules();
-    saveGame();
-    render();
-  };
-
-  window.switchScreen = function(scr) {
-    if (G.screen === 'match' || G.screen === 'postmatch' || G.screen === 'setup_leagues' || G.screen === 'setup_team') return;
-    G.screen = scr;
-    render();
-  };
-
   function renderMain() {
     let main = document.getElementById('main');
-    if (G.screen === 'home') renderHomeScreen(main);
+    main.className = isSetupScreen() ? 'setup-mode' : '';
+    if (G.screen === 'setup_leagues') renderSetupLeagues(main);
+    else if (G.screen === 'setup_team') renderSetupTeam(main);
+    else if (G.screen === 'home') renderHomeScreen(main);
     else if (G.screen === 'tabela') renderTabelaScreen(main);
     else if (G.screen === 'elenco') renderElencoScreen(main);
     else if (G.screen === 'tatico') renderTaticoScreen(main);
@@ -497,120 +544,274 @@
     else if (G.screen === 'postmatch') renderPostMatchScreen(main);
   }
 
+  // === TELA 1: SELECIONE AS LIGAS (ESTILO BRASFOOT) ===
+  function renderSetupLeagues(main) {
+    let leagueList = [LEAGUES_META.AR, LEAGUES_META.BR];
+    main.innerHTML = `
+      <div class="bf-setup">
+        <div class="bf-panel" style="flex:1">
+          <h2 class="bf-setup-title">Selecione as ligas</h2>
+          <div>
+            ${leagueList.map(lg => {
+              let on = !!G.selectedLeagues[lg.code];
+              return `
+                <div class="bf-league-row ${on?'checked':''}" onclick="toggleLeague('${lg.code}')">
+                  <div class="bf-league-left">
+                    <span class="bf-flag">${lg.flag}</span>
+                    <span class="bf-league-name">${lg.name}</span>
+                  </div>
+                  <div class="bf-league-right">
+                    <span class="bf-league-count">${lg.count} times</span>
+                    <div class="bf-check ${on?'checked':''}">
+                      <span class="bf-check-mark">✓</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <p class="mut" style="text-align:center;margin:16px 0 4px;font-size:11px;color:#8fb0d8">
+            Série A e Série B de Brasil e Argentina com elencos reais 2026
+          </p>
+        </div>
+
+        <div class="bf-panel">
+          <div class="bf-section-lbl">Sistema de disputa:</div>
+          <div class="bf-opts-grid">
+            <div class="bf-opt" onclick="setDisputeSystem('10')">
+              <div class="bf-radio ${G.disputeSystem==='10'?'checked':''}"><span class="bf-radio-dot"></span></div>
+              <span>Divisão de 10 times</span>
+            </div>
+            <div class="bf-opt" onclick="setDisputeSystem('pais')">
+              <div class="bf-radio ${G.disputeSystem==='pais'?'checked':''}"><span class="bf-radio-dot"></span></div>
+              <span>Fórmula por país</span>
+            </div>
+
+            <div class="bf-opt" onclick="toggleSetupOpt('estaduais')">
+              <div class="bf-check sm ${G.options.estaduais?'checked':''}"><span class="bf-check-mark">✓</span></div>
+              <span>Estaduais</span>
+            </div>
+            <div class="bf-opt" onclick="toggleSetupOpt('selecoes')">
+              <div class="bf-check sm ${G.options.selecoes?'checked':''}"><span class="bf-check-mark">✓</span></div>
+              <span>Seleções</span>
+            </div>
+
+            <div class="bf-opt" onclick="toggleSetupOpt('internacionais')">
+              <div class="bf-check sm ${G.options.internacionais?'checked':''}"><span class="bf-check-mark">✓</span></div>
+              <span>Internacionais</span>
+            </div>
+            <div class="bf-opt" onclick="toggleSetupOpt('copa2026')">
+              <div class="bf-check sm ${G.options.copa2026?'checked':''}"><span class="bf-check-mark">✓</span></div>
+              <span>Grupos reais da Copa 2026</span>
+            </div>
+          </div>
+        </div>
+
+        <button class="bf-big-btn" onclick="goToTeamSetup()">Continuar</button>
+      </div>
+    `;
+  }
+
+  window.toggleLeague = function(code) {
+    G.selectedLeagues[code] = !G.selectedLeagues[code];
+    render();
+  };
+
+  window.setDisputeSystem = function(sys) {
+    G.disputeSystem = sys;
+    render();
+  };
+
+  window.toggleSetupOpt = function(key) {
+    G.options[key] = !G.options[key];
+    render();
+  };
+
+  window.goToTeamSetup = function() {
+    let activeCodes = Object.keys(G.selectedLeagues).filter(k => G.selectedLeagues[k]);
+    if (activeCodes.length === 0) {
+      alert('Selecione pelo menos 1 liga para continuar.');
+      return;
+    }
+    if (!G.selectedLeagues[G.setupCountry]) {
+      G.setupCountry = activeCodes[0];
+    }
+    let list = G.teams.filter(t => t.country === G.setupCountry && t.serie === G.setupDivision);
+    if (!list.some(t => t.id === G.setupTeamId)) {
+      G.setupTeamId = list[0] ? list[0].id : null;
+    }
+    G.screen = 'setup_team';
+    render();
+  };
+
+  // === TELA 2: ESCOLHA O TIME PARA TREINAR (ESTILO BRASFOOT) ===
+  function renderSetupTeam(main) {
+    let activeCodes = Object.keys(G.selectedLeagues).filter(k => G.selectedLeagues[k]);
+    if (!activeCodes.includes(G.setupCountry)) G.setupCountry = activeCodes[0] || 'BR';
+    let filteredTeams = G.teams.filter(t => t.country === G.setupCountry && t.serie === G.setupDivision);
+    if (!filteredTeams.some(t => t.id === G.setupTeamId)) {
+      G.setupTeamId = filteredTeams[0] ? filteredTeams[0].id : null;
+    }
+
+    main.innerHTML = `
+      <div class="bf-setup" style="justify-content:flex-start">
+        <div>
+          <button class="bf-back-btn" onclick="backToLeagues()">← Voltar às ligas</button>
+          <h2 class="bf-setup-title gold">Escolha o time para treinar</h2>
+
+          <div class="bf-select-box">
+            <select class="bf-select" ${G.randomTeam?'disabled':''} onchange="onChangeSetupCountry(this.value)">
+              ${activeCodes.map(c => {
+                let m = LEAGUES_META[c];
+                return `<option value="${c}" ${G.setupCountry===c?'selected':''}>${m.flag}   ${m.name}</option>`;
+              }).join('')}
+            </select>
+            <span class="bf-select-arrow">▼</span>
+          </div>
+
+          <div class="bf-select-box">
+            <select class="bf-select" ${G.randomTeam?'disabled':''} onchange="onChangeSetupDivision(this.value)">
+              <option value="A" ${G.setupDivision==='A'?'selected':''}>1ª divisão</option>
+              <option value="B" ${G.setupDivision==='B'?'selected':''}>2ª divisão</option>
+            </select>
+            <span class="bf-select-arrow">▼</span>
+          </div>
+
+          <div class="bf-select-box">
+            <select class="bf-select" ${G.randomTeam?'disabled':''} onchange="onChangeSetupTeam(this.value)">
+              ${filteredTeams.map(t => `<option value="${t.id}" ${G.setupTeamId===t.id?'selected':''}>${t.name}</option>`).join('')}
+            </select>
+            <span class="bf-select-arrow">▼</span>
+          </div>
+
+          <label class="bf-field-lbl" for="inp-manager">Nome do Técnico</label>
+          <input id="inp-manager" type="text" class="bf-input-white" placeholder="Digite seu nome..." value="${(G.managerName||'').replace(/"/g,'&quot;')}" oninput="onInputManagerName(this.value)" />
+
+          <label class="bf-field-lbl" for="sel-nat">Nacionalidade do técnico</label>
+          <div class="bf-select-box">
+            <select id="sel-nat" class="bf-select" onchange="onChangeNationality(this.value)">
+              ${NATIONALITIES.map(n => `<option value="${n.code}" ${G.managerNationality===n.code?'selected':''}>${n.flag}   ${n.name}</option>`).join('')}
+            </select>
+            <span class="bf-select-arrow">▼</span>
+          </div>
+
+          <div class="bf-rand-row" onclick="toggleRandomTeam()">
+            <div class="bf-check ${G.randomTeam?'checked':''}"><span class="bf-check-mark">✓</span></div>
+            <span>Iniciar com um time aleatório</span>
+          </div>
+        </div>
+
+        <button class="bf-big-btn" style="margin-top:auto" onclick="finishSetupAndStart()">Iniciar Jogo</button>
+      </div>
+    `;
+  }
+
+  window.backToLeagues = function() {
+    G.screen = 'setup_leagues';
+    render();
+  };
+
+  window.onChangeSetupCountry = function(val) {
+    G.setupCountry = val;
+    let list = G.teams.filter(t => t.country === G.setupCountry && t.serie === G.setupDivision);
+    G.setupTeamId = list[0] ? list[0].id : null;
+    render();
+  };
+
+  window.onChangeSetupDivision = function(val) {
+    G.setupDivision = val;
+    let list = G.teams.filter(t => t.country === G.setupCountry && t.serie === G.setupDivision);
+    G.setupTeamId = list[0] ? list[0].id : null;
+    render();
+  };
+
+  window.onChangeSetupTeam = function(val) {
+    G.setupTeamId = parseInt(val, 10);
+  };
+
+  window.onInputManagerName = function(val) {
+    G.managerName = val;
+  };
+
+  window.onChangeNationality = function(val) {
+    G.managerNationality = val;
+  };
+
+  window.toggleRandomTeam = function() {
+    G.randomTeam = !G.randomTeam;
+    render();
+  };
+
+  window.finishSetupAndStart = function() {
+    let activeCodes = Object.keys(G.selectedLeagues).filter(k => G.selectedLeagues[k]);
+    let chosenTeam = null;
+
+    if (G.randomTeam) {
+      let pool = G.teams.filter(t => activeCodes.includes(t.country));
+      chosenTeam = pool[rand(0, pool.length - 1)];
+    } else {
+      chosenTeam = G.teams.find(t => t.id === G.setupTeamId);
+    }
+
+    if (!chosenTeam) {
+      alert('Selecione um clube válido.');
+      return;
+    }
+
+    G.managerName = (G.managerName || '').trim() || 'Técnico';
+    G.userTeamId = chosenTeam.id;
+    G.userCountry = chosenTeam.country;
+    G.userSerie = chosenTeam.serie;
+    G.tableCountry = chosenTeam.country;
+    G.tableSerie = chosenTeam.serie;
+    G.round = 1;
+    G.season = 2026;
+    G.money = chosenTeam.serie === 'A' ? 3500000 : 1200000;
+    G.prestige = chosenTeam.serie === 'A' ? 60 : 45;
+    G.setupDone = true;
+    G.screen = 'home';
+
+    initSchedules();
+    saveGame();
+    render();
+  };
+
+  window.startNewGame = function() {
+    if (!confirm('Iniciar um novo jogo? A carreira atual será reiniciada.')) return;
+    localStorage.removeItem(SAVE_KEY);
+    initGameData();
+    G.setupDone = false;
+    G.userTeamId = null;
+    G.round = 1;
+    G.season = 2026;
+    G.screen = 'setup_leagues';
+    render();
+  };
+
+  window.switchScreen = function(scr) {
+    if (isSetupScreen() || G.screen === 'match' || G.screen === 'postmatch') return;
+    G.screen = scr;
+    render();
+  };
+
   function renderHomeScreen(main) {
-    if (G.screen === 'setup_leagues') {
-      main.innerHTML = `
-        <div class="card">
-          <div class="card-hdr"><div class="card-title">Selecione as ligas</div></div>
-          <p class="mut" style="margin-bottom:10px">Escolha as ligas que deseja ativar no save:</p>
-          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
-            <label class="p-row" style="cursor:pointer">
-              <div class="row">
-                <span style="font-size:18px">🇧🇷</span>
-                <div><strong>Brasil</strong> <span class="mut">(40 times: Série A e Série B)</span></div>
-              </div>
-              <input type="checkbox" id="chk-brasil" checked style="width:18px;height:18px;cursor:pointer">
-            </label>
-            <label class="p-row" style="cursor:pointer">
-              <div class="row">
-                <span style="font-size:18px">🇦🇷</span>
-                <div><strong>Argentina</strong> <span class="mut">(40 times: 1ª e 2ª divisão)</span></div>
-              </div>
-              <input type="checkbox" id="chk-arg" style="width:18px;height:18px;cursor:pointer">
-            </label>
-          </div>
-          <div class="card-hdr"><div class="card-title">Sistema de disputa:</div></div>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:12px">
-            <label class="row" style="cursor:pointer">
-              <input type="radio" name="disp_sys" value="10" style="cursor:pointer"> Divisão de 10 times
-            </label>
-            <label class="row" style="cursor:pointer">
-              <input type="radio" name="disp_sys" value="pais" checked style="cursor:pointer"> Fórmula por país
-            </label>
-          </div>
-          <div class="card-hdr"><div class="card-title">Opções adicionais:</div></div>
-          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:12px">
-            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-estaduais" checked style="cursor:pointer"> Estaduais</label>
-            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-selecoes" checked style="cursor:pointer"> Seleções</label>
-            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-internacionais" checked style="cursor:pointer"> Internacionais</label>
-            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-copa2026" style="cursor:pointer"> Grupos reais da Copa 2026</label>
-          </div>
-          <button class="btn pri block" onclick="submitSetupLeagues()">Continuar</button>
-        </div>
-      `;
-      return;
-    }
-    if (G.screen === 'setup_team') {
-      main.innerHTML = `
-        <div class="card">
-          <div class="card-hdr"><div class="card-title">Escolha o time para treinar</div></div>
-          <p class="mut" style="margin-bottom:12px">Selecione o país, divisão e o clube de sua preferência:</p>
-          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
-            <div>
-              <label class="mut" style="display:block;margin-bottom:4px">País:</label>
-              <select id="sel-pais" class="block" style="width:100%" onchange="updateDivisionsSelect()">
-                <option value="Brasil">🇧🇷 Brasil</option>
-              </select>
-            </div>
-            <div>
-              <label class="mut" style="display:block;margin-bottom:4px">Divisão:</label>
-              <select id="sel-divisao" class="block" style="width:100%" onchange="updateTeamsSelect()">
-                <option value="A">1ª divisão (Série A)</option>
-                <option value="B">2ª divisão (Série B)</option>
-              </select>
-            </div>
-            <div>
-              <label class="mut" style="display:block;margin-bottom:4px">Time:</label>
-              <select id="sel-time" class="block" style="width:100%">
-              </select>
-            </div>
-          </div>
-          <button class="btn pri block" onclick="submitSetupTeam()">Iniciar Carreira</button>
-        </div>
-      `;
-      setTimeout(initTeamSetupSelects, 50);
-      return;
-    }
-    if (!G.userTeamId) {
+    let userTeam = G.teams.find(t => t.id === G.userTeamId);
+    if (!userTeam) {
       G.screen = 'setup_leagues';
       render();
       return;
     }
 
-    let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    if (!userTeam) {
-      main.innerHTML = `
-        <div class="card">
-          <div class="card-hdr"><div class="card-title">⚠️ Erro de Estado</div></div>
-          <p class="mut">Clube do usuário não encontrado. Por favor, selecione seu clube novamente:</p>
-          <div class="row" style="margin-bottom:10px">
-            <button class="btn ${G.userSerie==='A'?'pri':''}" onclick="setUserSerie('A')">Série A</button>
-            <button class="btn ${G.userSerie==='B'?'pri':''}" onclick="setUserSerie('B')">Série B</button>
-          </div>
-          <div style="max-height:280px;overflow-y:auto">
-            ${G.teams.filter(t=>t.serie===G.userSerie).map(t=>`
-              <div class="p-row" onclick="selectUserTeam(${t.id})">
-                <div class="row">
-                  <div class="pos-b" style="background:${t.c1};color:${t.c2}">${t.short}</div>
-                  <div><strong>${t.name}</strong></div>
-                </div>
-                <button class="btn sm pri">Assumir</button>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-      `;
-      return;
-    }
-
-    let serieSchedule = userTeam.serie === 'A' ? scheduleA : scheduleB;
+    let serieSchedule = getSchedule(userTeam.country, userTeam.serie);
     let roundFixtures = serieSchedule.find(s => s.round === G.round) || { matches: [] };
+    let nat = NATIONALITIES.find(n => n.code === G.managerNationality) || NATIONALITIES[0];
+    let lgName = LEAGUES_META[userTeam.country] ? LEAGUES_META[userTeam.country].name : '';
 
     main.innerHTML = `
       <div class="card" style="background:linear-gradient(135deg,#132544 0%,#0e1d36 100%)">
         <div class="card-hdr">
           <div class="card-title">🌟 Próximo Confronto • Rodada ${G.round}</div>
-          <span class="pill">Série ${userTeam.serie}</span>
+          <span class="pill">${lgName} • ${userTeam.serie === 'A' ? '1ª Div' : '2ª Div'}</span>
         </div>
         ${roundFixtures.matches.map(m => {
           let h = G.teams.find(t => t.id === m[0]);
@@ -630,9 +831,12 @@
       </div>
 
       <div class="card">
-        <div class="card-hdr"><div class="card-title">📊 Resumo do Clube</div></div>
+        <div class="card-hdr">
+          <div class="card-title">📊 Resumo do Clube</div>
+          <button class="btn sm danger" onclick="startNewGame()">Novo Jogo</button>
+        </div>
         <div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:6px">
-          <span class="mut">Treinador:</span><strong>Você</strong>
+          <span class="mut">Treinador:</span><strong>${nat.flag} ${G.managerName || 'Você'}</strong>
         </div>
         <div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:6px">
           <span class="mut">Elenco:</span><strong>${userTeam.players.length} jogadores</strong>
@@ -644,29 +848,27 @@
     `;
   }
 
-  window.setUserSerie = function(s) {
-    G.userSerie = s;
-    render();
-  };
-
-  window.selectUserTeam = function(id) {
-    G.userTeamId = id;
-    initSchedules();
-    saveGame();
-    render();
-  };
-
   function renderTabelaScreen(main) {
-    let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    let serie = userTeam ? userTeam.serie : 'A';
+    let activeCountries = Object.keys(G.selectedLeagues).filter(k => G.selectedLeagues[k]);
+    if (!activeCountries.includes(G.tableCountry)) G.tableCountry = G.userCountry || 'BR';
+    let country = G.tableCountry;
+    let serie = G.tableSerie || 'A';
+    let lgMeta = LEAGUES_META[country] || LEAGUES_META.BR;
 
     main.innerHTML = `
+      ${activeCountries.length > 1 ? `
+        <div class="tabs-sub">
+          ${activeCountries.map(c => `
+            <button class="tab-sub ${country===c?'active':''}" onclick="setTableCountry('${c}')">${LEAGUES_META[c].flag} ${LEAGUES_META[c].name}</button>
+          `).join('')}
+        </div>
+      ` : ''}
       <div class="tabs-sub">
-        <button class="tab-sub ${serie==='A'?'active':''}" onclick="setUserSerieTab('A')">Série A</button>
-        <button class="tab-sub ${serie==='B'?'active':''}" onclick="setUserSerieTab('B')">Série B</button>
+        <button class="tab-sub ${serie==='A'?'active':''}" onclick="setTableSerie('A')">1ª Divisão</button>
+        <button class="tab-sub ${serie==='B'?'active':''}" onclick="setTableSerie('B')">2ª Divisão</button>
       </div>
       <div class="card">
-        <div class="card-hdr"><div class="card-title">Classificação • Série ${serie}</div></div>
+        <div class="card-hdr"><div class="card-title">${lgMeta.flag} Classificação • ${lgMeta.name} (${serie==='A'?'1ª Divisão':'2ª Divisão'})</div></div>
         <div style="overflow-x:auto">
           <table>
             <thead>
@@ -680,15 +882,8 @@
               </tr>
             </thead>
             <tbody>
-              ${getSortedTable(serie).map((t, idx) => {
-                let posClass = '';
-                if (serie === 'A') {
-                  if (idx < 4) posClass = 'g4';
-                  else if (idx >= 16) posClass = 'z4';
-                } else {
-                  if (idx < 4) posClass = 'g4';
-                  else if (idx >= 16) posClass = 'z4';
-                }
+              ${getSortedTable(country, serie).map((t, idx) => {
+                let posClass = idx < 4 ? 'g4' : (idx >= 16 ? 'z4' : '');
                 let isUser = t.id === G.userTeamId;
                 return `
                   <tr class="${posClass}" style="${isUser?'background:rgba(245,200,75,.12)':''}">
@@ -708,24 +903,20 @@
     `;
   }
 
-  window.setUserSerieTab = function(s) {
-    let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    if (userTeam) {
-      userTeam.serie = s;
-      render();
-    }
-  };
+  window.setTableCountry = function(c) { G.tableCountry = c; render(); };
+  window.setTableSerie = function(s) { G.tableSerie = s; render(); };
 
-  function getSortedTable(serie) {
-    let teams = G.teams.filter(t => t.serie === serie);
-    return teams.sort((a,b) => {
-      if (b.pts !== a.pts) return b.pts - a.pts;
-      if (b.vit !== a.vit) return b.vit - a.vit;
-      let sgB = b.gp - b.gc;
-      let sgA = a.gp - a.gc;
-      if (sgB !== sgA) return sgB - sgA;
-      return b.gp - a.gp;
-    });
+  function getSortedTable(country, serie) {
+    return G.teams
+      .filter(t => t.country === country && t.serie === serie)
+      .sort((a,b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        if (b.vit !== a.vit) return b.vit - a.vit;
+        let sgB = b.gp - b.gc;
+        let sgA = a.gp - a.gc;
+        if (sgB !== sgA) return sgB - sgA;
+        return b.gp - a.gp;
+      });
   }
 
   function renderElencoScreen(main) {
@@ -830,7 +1021,7 @@
 
       main.innerHTML += `
         <div class="card">
-          <div class="card-hdr"><div class="card-title">⭐ Titulares (11)</div></div>
+          <div class="card-hdr"><div class="card-title">⭐ Titulares (${starters.length}/11)</div></div>
           ${starters.map(p => `
             <div class="p-row">
               <div class="row">
@@ -856,7 +1047,6 @@
       `;
     } else {
       let starters = userTeam.starters.map(id => userTeam.players.find(p => p.id === id)).filter(Boolean);
-      
       let coords = [
         {x:50, y:88},
         {x:20, y:70}, {x:40, y:73}, {x:60, y:73}, {x:80, y:70},
@@ -898,46 +1088,35 @@
               `;
             }).join('')}
           </div>
-          <p class="mut" style="text-align:center;margin-top:8px">Toque em um atleta para ver detalhes ou substituir.</p>
+          <p class="mut" style="text-align:center;margin-top:8px">Toque em um atleta para ver detalhes.</p>
         </div>
       `;
     }
   }
 
-  window.setTacticsTab = function(t) {
-    G.tacticsTab = t;
-    render();
-  };
-
+  window.setTacticsTab = function(t) { G.tacticsTab = t; render(); };
   window.removeFromStarters = function(id) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     userTeam.starters = userTeam.starters.filter(sId => sId !== id);
-    saveGame();
-    render();
+    saveGame(); render();
   };
-
   window.addToStarters = function(id) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     if (userTeam.starters.length < 11) {
       userTeam.starters.push(id);
-      saveGame();
-      render();
+      saveGame(); render();
     }
   };
-
-  window.selectToken = function(id) {
-    G.selectedPlayerId = id;
-    openPlayerModal(id);
-  };
+  window.selectToken = function(id) { G.selectedPlayerId = id; openPlayerModal(id); };
 
   function renderMercadoScreen(main) {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
     if (!userTeam) return;
-
+    let activeCountries = Object.keys(G.selectedLeagues).filter(k => G.selectedLeagues[k]);
     let marketPlayers = [];
-    G.teams.filter(t => t.id !== userTeam.id).forEach(t => {
+    G.teams.filter(t => t.id !== userTeam.id && activeCountries.includes(t.country)).forEach(t => {
       t.players.slice(0, 2).forEach(p => {
-        marketPlayers.push({ ...p, teamName: t.name });
+        marketPlayers.push({ ...p, teamName: t.name, flag: LEAGUES_META[t.country].flag });
       });
     });
 
@@ -948,13 +1127,13 @@
           <span class="pill gold">R$ ${(G.money/1000000).toFixed(1)}M</span>
         </div>
         <div>
-          ${marketPlayers.slice(0, 15).map(p => `
+          ${marketPlayers.slice(0, 20).map(p => `
             <div class="p-row">
               <div class="row">
                 <div class="pos-b pos-${p.pos}">${POS_SHORT[p.pos]||p.pos}</div>
                 <div>
-                  <strong>${p.name}</strong> <span class="mut">(${p.teamName})</span>
-                  <div style="font-size:11px;color:var(--gold)">Valor: R$ ${(p.val/1000000).toFixed(2)}M</div>
+                  <strong>${p.name}</strong> <span class="mut">(${p.flag} ${p.teamName})</span>
+                  <div style="font-size:11px;color:var(--gold)">OVR ${p.ovr} • R$ ${(p.val/1000000).toFixed(2)}M</div>
                 </div>
               </div>
               <button class="btn sm pri" onclick="buyPlayer(${p.id}, ${p.val})">Contratar</button>
@@ -966,58 +1145,40 @@
   }
 
   window.buyPlayer = function(pid, val) {
-    if (G.money < val) {
-      alert('Fundos insuficientes!');
-      return;
-    }
+    if (G.money < val) { alert('Fundos insuficientes!'); return; }
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    let targetPlayer = null;
-    let targetTeam = null;
-
+    let targetPlayer = null, targetTeam = null;
     G.teams.forEach(t => {
       let found = t.players.find(p => p.id === pid);
-      if (found) {
-        targetPlayer = found;
-        targetTeam = t;
-      }
+      if (found) { targetPlayer = found; targetTeam = t; }
     });
-
     if (targetPlayer && targetTeam) {
       G.money -= val;
       targetTeam.players = targetTeam.players.filter(p => p.id !== pid);
       targetTeam.starters = targetTeam.starters.filter(id => id !== pid);
       userTeam.players.push(targetPlayer);
-      saveGame();
-      render();
+      saveGame(); render();
       alert('Contratação realizada com sucesso!');
     }
   };
 
   window.startMatch = function() {
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    let serieSchedule = userTeam.serie === 'A' ? scheduleA : scheduleB;
+    let serieSchedule = getSchedule(userTeam.country, userTeam.serie);
     let roundFixtures = serieSchedule.find(s => s.round === G.round) || { matches: [] };
     let userMatch = roundFixtures.matches.find(m => m[0] === userTeam.id || m[1] === userTeam.id);
 
-    if (!userMatch) {
-      alert('Nenhum jogo encontrado para esta rodada.');
-      return;
-    }
-
+    if (!userMatch) { alert('Nenhum jogo encontrado para esta rodada.'); return; }
     let homeTeam = G.teams.find(t => t.id === userMatch[0]);
     let awayTeam = G.teams.find(t => t.id === userMatch[1]);
 
     G.matchData = {
-      homeTeam: homeTeam,
-      awayTeam: awayTeam,
-      homeGoals: 0,
-      awayGoals: 0,
-      minute: 0,
+      homeTeam, awayTeam,
+      homeGoals: 0, awayGoals: 0, minute: 0,
       logs: [],
       stats: { posH: 50, posA: 50, finH: 0, finA: 0 },
       allMatches: roundFixtures.matches
     };
-
     G.screen = 'match';
     render();
   };
@@ -1025,17 +1186,12 @@
   function renderMatchScreen(main) {
     let m = G.matchData;
     if (!m) return;
-
     main.innerHTML = `
       <div class="card">
         <div class="score-box">
-          <div class="team-col">
-            <div class="nm">${m.homeTeam.name}</div>
-          </div>
+          <div class="team-col"><div class="nm">${m.homeTeam.name}</div></div>
           <div class="placar" id="placar-txt">${m.homeGoals} - ${m.awayGoals}</div>
-          <div class="team-col">
-            <div class="nm">${m.awayTeam.name}</div>
-          </div>
+          <div class="team-col"><div class="nm">${m.awayTeam.name}</div></div>
         </div>
         <div class="row" style="justify-content:space-between;margin-top:8px">
           <span class="pill">⏱️ ${m.minute}' min</span>
@@ -1064,14 +1220,11 @@
 
   window.simMinute = function() {
     let m = G.matchData;
-    if (m.minute >= 90) {
-      finishMatch();
-      return;
-    }
+    if (m.minute >= 90) { finishMatch(); return; }
     m.minute += rand(3, 7);
     if (m.minute > 90) m.minute = 90;
 
-    if (Math.random() > 0.6) {
+    if (Math.random() > 0.65) {
       let scorer = Math.random() > 0.5 ? m.homeTeam : m.awayTeam;
       if (scorer === m.homeTeam) m.homeGoals++;
       else m.awayGoals++;
@@ -1090,17 +1243,34 @@
 
   window.simFullMatch = function() {
     let m = G.matchData;
-    while(m.minute < 90) {
-      window.simMinute();
-    }
+    while (m.minute < 90) window.simMinute();
+    finishMatch();
   };
+
+  function simulateOtherDivisions(userCountry, userSerie) {
+    let activeCountries = Object.keys(G.selectedLeagues).filter(k => G.selectedLeagues[k]);
+    activeCountries.forEach(c => {
+      ['A', 'B'].forEach(s => {
+        if (c === userCountry && s === userSerie) return;
+        let sch = getSchedule(c, s);
+        let rf = sch.find(x => x.round === G.round);
+        if (!rf) return;
+        rf.matches.forEach(pair => {
+          let h = G.teams.find(t => t.id === pair[0]);
+          let a = G.teams.find(t => t.id === pair[1]);
+          let hG = rand(0, 3), aG = rand(0, 3);
+          if (h) { h.pj++; h.gp += hG; h.gc += aG; if (hG > aG) { h.pts += 3; h.vit++; } else if (hG < aG) h.der++; else { h.pts++; h.e++; } }
+          if (a) { a.pj++; a.gp += aG; a.gc += hG; if (aG > hG) { a.pts += 3; a.vit++; } else if (aG < hG) a.der++; else { a.pts++; a.e++; } }
+        });
+      });
+    });
+  }
 
   function finishMatch() {
     let m = G.matchData;
     let resultsSummary = [];
-
     let userTeam = G.teams.find(t => t.id === G.userTeamId);
-    let serieSchedule = userTeam ? (userTeam.serie === 'A' ? scheduleA : scheduleB) : scheduleA;
+    let serieSchedule = getSchedule(userTeam.country, userTeam.serie);
     let roundFixtures = serieSchedule.find(s => s.round === G.round) || { matches: [] };
 
     roundFixtures.matches.forEach(pair => {
@@ -1109,32 +1279,18 @@
       let hG = 0, aG = 0;
 
       if (h && a && m && m.homeTeam && m.awayTeam && h.id === m.homeTeam.id && a.id === m.awayTeam.id) {
-        hG = m.homeGoals;
-        aG = m.awayGoals;
+        hG = m.homeGoals; aG = m.awayGoals;
       } else {
-        hG = rand(0, 3);
-        aG = rand(0, 3);
+        hG = rand(0, 3); aG = rand(0, 3);
       }
 
-      if (h) {
-        h.pj++;
-        h.gp += hG; h.gc += aG;
-        if (hG > aG) { h.pts += 3; h.vit++; }
-        else if (hG < aG) { h.der++; }
-        else { h.pts++; h.e++; }
-      }
+      if (h) { h.pj++; h.gp += hG; h.gc += aG; if (hG > aG) { h.pts += 3; h.vit++; } else if (hG < aG) h.der++; else { h.pts++; h.e++; } }
+      if (a) { a.pj++; a.gp += aG; a.gc += hG; if (aG > hG) { a.pts += 3; a.vit++; } else if (aG < hG) a.der++; else { a.pts++; a.e++; } }
 
-      if (a) {
-        a.pj++;
-        a.gp += aG; a.gc += hG;
-        if (aG > hG) { a.pts += 3; a.vit++; }
-        else if (aG < hG) { a.der++; }
-        else { a.pts++; a.e++; }
-      }
-
-      resultsSummary.push({ home: h ? h.name : 'Casa', away: a ? a.name : 'Fora', hG: hG, aG: aG });
+      resultsSummary.push({ home: h ? h.name : 'Casa', away: a ? a.name : 'Fora', hG, aG });
     });
 
+    simulateOtherDivisions(userTeam.country, userTeam.serie);
     G.postMatchData = resultsSummary;
     G.screen = 'postmatch';
     saveGame();
@@ -1143,7 +1299,6 @@
 
   function renderPostMatchScreen(main) {
     let summary = G.postMatchData || [];
-
     main.innerHTML = `
       <div class="card">
         <div class="card-hdr">
@@ -1176,32 +1331,21 @@
     render();
   };
 
-  // Inicialização e salvamento imediato no DOMContentLoaded conforme requisito
-  document.addEventListener('DOMContentLoaded', () => {
+  let initialized = false;
+  function boot() {
+    if (initialized) return;
+    initialized = true;
     if (!loadGame()) {
       initGameData();
       initSchedules();
-      saveGame();
     } else {
       initSchedules();
-      saveGame();
-    }
-    render();
-  });
-
-  // Fallback caso DOMContentLoaded já tenha disparado
-  if (document.readyState === 'complete' || document.readyState === 'interactive') {
-    if (!loadGame()) {
-      initGameData();
-      initSchedules();
-      saveGame();
-    } else {
-      initSchedules();
-      saveGame();
     }
     render();
   }
 
+  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState === 'complete' || document.readyState === 'interactive') boot();
 })();
 </script>
 </body>
