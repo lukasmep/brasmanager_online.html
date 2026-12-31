@@ -190,9 +190,9 @@
   EXTRA_B.forEach(t => SERIE_B.push(t));
 
   let G = {
-    screen: 'home',
+    screen: 'setup_leagues',
     subTab: 'tabela',
-    userTeamId: 1,
+    userTeamId: null,
     userSerie: 'A',
     season: 2026,
     round: 1,
@@ -423,8 +423,65 @@
     `).join('');
   }
 
+  window.submitSetupLeagues = function() {
+    let bOk = document.getElementById('chk-brasil') && document.getElementById('chk-brasil').checked;
+    let aOk = document.getElementById('chk-arg') && document.getElementById('chk-arg').checked;
+    if (!bOk && !aOk) {
+      alert('Selecione pelo menos 1 liga marcada!');
+      return;
+    }
+    G.screen = 'setup_team';
+    render();
+  };
+
+  window.initTeamSetupSelects = function() {
+    let selPais = document.getElementById('sel-pais');
+    if (!selPais) return;
+    let bOk = document.getElementById('chk-brasil') ? document.getElementById('chk-brasil').checked : true;
+    let aOk = document.getElementById('chk-arg') ? document.getElementById('chk-arg').checked : false;
+    let html = '';
+    if (bOk) html += '<option value="Brasil">🇧🇷 Brasil</option>';
+    if (aOk) html += '<option value="Argentina">🇦🇷 Argentina</option>';
+    selPais.innerHTML = html;
+    updateDivisionsSelect();
+  };
+
+  window.updateDivisionsSelect = function() {
+    let selDiv = document.getElementById('sel-divisao');
+    if (!selDiv) return;
+    selDiv.innerHTML = '<option value="A">1ª divisão</option><option value="B">2ª divisão</option>';
+    updateTeamsSelect();
+  };
+
+  window.updateTeamsSelect = function() {
+    let selPais = document.getElementById('sel-pais');
+    let selDiv = document.getElementById('sel-divisao');
+    let selTeam = document.getElementById('sel-time');
+    if (!selPais || !selDiv || !selTeam) return;
+    let serie = selDiv.value;
+    let filtered = G.teams.filter(t => t.serie === serie);
+    selTeam.innerHTML = filtered.map(t => `<option value="${t.id}">${t.name}</option>`).join('');
+  };
+
+  window.submitSetupTeam = function() {
+    let selTeam = document.getElementById('sel-time');
+    if (!selTeam || !selTeam.value) {
+      alert('Selecione um time.');
+      return;
+    }
+    G.userTeamId = parseInt(selTeam.value, 10);
+    let userTeam = G.teams.find(t => t.id === G.userTeamId);
+    if (userTeam) {
+      G.userSerie = userTeam.serie;
+    }
+    G.screen = 'home';
+    initSchedules();
+    saveGame();
+    render();
+  };
+
   window.switchScreen = function(scr) {
-    if (G.screen === 'match' || G.screen === 'postmatch') return;
+    if (G.screen === 'match' || G.screen === 'postmatch' || G.screen === 'setup_leagues' || G.screen === 'setup_team') return;
     G.screen = scr;
     render();
   };
@@ -441,28 +498,82 @@
   }
 
   function renderHomeScreen(main) {
-    if (!G.userTeamId) {
+    if (G.screen === 'setup_leagues') {
       main.innerHTML = `
         <div class="card">
-          <div class="card-hdr"><div class="card-title">🎮 Novo Carreira BrasManager 2026</div></div>
-          <p class="mut">Escolha seu clube para iniciar a jornada nas Séries A e B:</p>
-          <div class="row" style="margin-bottom:10px">
-            <button class="btn ${G.userSerie==='A'?'pri':''}" onclick="setUserSerie('A')">Série A (20 Clubes)</button>
-            <button class="btn ${G.userSerie==='B'?'pri':''}" onclick="setUserSerie('B')">Série B (20 Clubes)</button>
-          </div>
-          <div style="max-height:280px;overflow-y:auto">
-            ${G.teams.filter(t=>t.serie===G.userSerie).map(t=>`
-              <div class="p-row" onclick="selectUserTeam(${t.id})">
-                <div class="row">
-                  <div class="pos-b" style="background:${t.c1};color:${t.c2}">${t.short}</div>
-                  <div><strong>${t.name}</strong></div>
-                </div>
-                <button class="btn sm pri">Assumir</button>
+          <div class="card-hdr"><div class="card-title">Selecione as ligas</div></div>
+          <p class="mut" style="margin-bottom:10px">Escolha as ligas que deseja ativar no save:</p>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+            <label class="p-row" style="cursor:pointer">
+              <div class="row">
+                <span style="font-size:18px">🇧🇷</span>
+                <div><strong>Brasil</strong> <span class="mut">(40 times: Série A e Série B)</span></div>
               </div>
-            `).join('')}
+              <input type="checkbox" id="chk-brasil" checked style="width:18px;height:18px;cursor:pointer">
+            </label>
+            <label class="p-row" style="cursor:pointer">
+              <div class="row">
+                <span style="font-size:18px">🇦🇷</span>
+                <div><strong>Argentina</strong> <span class="mut">(40 times: 1ª e 2ª divisão)</span></div>
+              </div>
+              <input type="checkbox" id="chk-arg" style="width:18px;height:18px;cursor:pointer">
+            </label>
           </div>
+          <div class="card-hdr"><div class="card-title">Sistema de disputa:</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px;font-size:12px">
+            <label class="row" style="cursor:pointer">
+              <input type="radio" name="disp_sys" value="10" style="cursor:pointer"> Divisão de 10 times
+            </label>
+            <label class="row" style="cursor:pointer">
+              <input type="radio" name="disp_sys" value="pais" checked style="cursor:pointer"> Fórmula por país
+            </label>
+          </div>
+          <div class="card-hdr"><div class="card-title">Opções adicionais:</div></div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:16px;font-size:12px">
+            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-estaduais" checked style="cursor:pointer"> Estaduais</label>
+            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-selecoes" checked style="cursor:pointer"> Seleções</label>
+            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-internacionais" checked style="cursor:pointer"> Internacionais</label>
+            <label class="row" style="cursor:pointer"><input type="checkbox" id="opt-copa2026" style="cursor:pointer"> Grupos reais da Copa 2026</label>
+          </div>
+          <button class="btn pri block" onclick="submitSetupLeagues()">Continuar</button>
         </div>
       `;
+      return;
+    }
+    if (G.screen === 'setup_team') {
+      main.innerHTML = `
+        <div class="card">
+          <div class="card-hdr"><div class="card-title">Escolha o time para treinar</div></div>
+          <p class="mut" style="margin-bottom:12px">Selecione o país, divisão e o clube de sua preferência:</p>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:14px">
+            <div>
+              <label class="mut" style="display:block;margin-bottom:4px">País:</label>
+              <select id="sel-pais" class="block" style="width:100%" onchange="updateDivisionsSelect()">
+                <option value="Brasil">🇧🇷 Brasil</option>
+              </select>
+            </div>
+            <div>
+              <label class="mut" style="display:block;margin-bottom:4px">Divisão:</label>
+              <select id="sel-divisao" class="block" style="width:100%" onchange="updateTeamsSelect()">
+                <option value="A">1ª divisão (Série A)</option>
+                <option value="B">2ª divisão (Série B)</option>
+              </select>
+            </div>
+            <div>
+              <label class="mut" style="display:block;margin-bottom:4px">Time:</label>
+              <select id="sel-time" class="block" style="width:100%">
+              </select>
+            </div>
+          </div>
+          <button class="btn pri block" onclick="submitSetupTeam()">Iniciar Carreira</button>
+        </div>
+      `;
+      setTimeout(initTeamSetupSelects, 50);
+      return;
+    }
+    if (!G.userTeamId) {
+      G.screen = 'setup_leagues';
+      render();
       return;
     }
 
