@@ -107,7 +107,7 @@
 <script>
 (function(){
   'use strict';
-  const SAVE_KEY = 'brasmanager_v13_brasfoot';
+  const SAVE_KEY = 'brasmanager_save_v1';
   const POS_ORDER = { GOL:0, ZAG:1, LAT:2, MEI:3, ATA:4 };
   const POS_SHORT = { GOL:'G', ZAG:'Z', LAT:'L', MEI:'M', ATA:'A' };
   const TRAITS = ['Finalização','Passe Curto','Visão de Jogo','Desarme','Velocidade','Bola Parada','Frieza','Impulsão','Resistência','Liderança'];
@@ -192,7 +192,7 @@
   let G = {
     screen: 'home',
     subTab: 'tabela',
-    userTeamId: null,
+    userTeamId: 1,
     userSerie: 'A',
     season: 2026,
     round: 1,
@@ -290,6 +290,7 @@
       let data = localStorage.getItem(SAVE_KEY);
       if (data) {
         G = JSON.parse(data);
+        if (!G.teams || G.teams.length === 0) return false;
         return true;
       }
     } catch(e){}
@@ -993,8 +994,10 @@
   if (!loadGame()) {
     initGameData();
     initSchedules();
+    saveGame();
   } else {
     initSchedules();
+    saveGame();
   }
   render();
 
