@@ -1,5 +1,6 @@
 import { chromium } from 'playwright';
 import path from 'path';
+import fs from 'fs';
 
 const HTML_FILE = 'file://' + path.resolve('brasmanager_online.html');
 
@@ -51,6 +52,16 @@ async function runIntegrityAgent() {
 
     console.log('🎉 [Agente Auditor] Integridade OK!');
   } catch (err) {
+    const detalhes = [
+      `[Agente Auditor - stress_integrity.mjs] FALHA: ${err.message}`,
+      `Requisitos obrigatórios ao carregar brasmanager_online.html:`,
+      `1. Salvar automaticamente no localStorage logo no carregamento (DOMContentLoaded) uma chave contendo "brasmanager" (ex: "brasmanager_save_v1").`,
+      `2. O JSON salvo não pode conter "NaN" e deve ter a estrutura { clubs: { ... } } com 40 clubes (20 Série A + 20 Série B).`,
+      `3. Cada clube em state.clubs deve ter array "players" onde cada jogador possui "ovr" numérico entre 1 e 99 e "foot" preenchido ("D" ou "E").`,
+      `4. Deve existir ao menos um container na página com overflow-y: auto ou scroll.`
+    ].join('\n');
+
+    fs.writeFileSync('qa-error.log', detalhes, 'utf8');
     console.error('❌ [Agente Auditor] FALHA:', err.message);
     process.exitCode = 1;
   } finally {
